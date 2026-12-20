@@ -1,0 +1,999 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prépa DPO</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Prépa DPO">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F3F6FB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1424" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,500;7..72,700&display=swap">
+<style>
+/* Mise en page : une colonne de 880 px ; accueil en blocs (règles d'examen, modes, programme, historique), quiz sous une barre d'état collante. */
+:root{
+  --bg:#F3F6FB; --surface:#FFFFFF; --ink:#16213A; --muted:#55627D; --line:#D7DFEC;
+  --accent:#214D96; --accent-2:#7092BE; --accent-soft:#E6EDF8; --on-accent:#FFFFFF;
+  --ok:#1D7A4C; --ok-soft:#E3F3EA; --ko:#B3261E; --ko-soft:#FBE7E5; --warn:#94580A;
+  --f-display:"Literata",Georgia,"Times New Roman",serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1424; --surface:#161F35; --ink:#E5EAF4; --muted:#9BA7C0; --line:#2A3654;
+    --accent:#8EB0E6; --accent-2:#7092BE; --accent-soft:#1E2C4D; --on-accent:#0E1424;
+    --ok:#5CC48D; --ok-soft:#14302A; --ko:#F08A80; --ko-soft:#3A1D20; --warn:#E0A84A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1424; --surface:#161F35; --ink:#E5EAF4; --muted:#9BA7C0; --line:#2A3654;
+  --accent:#8EB0E6; --accent-2:#7092BE; --accent-soft:#1E2C4D; --on-accent:#0E1424;
+  --ok:#5CC48D; --ok-soft:#14302A; --ko:#F08A80; --ko-soft:#3A1D20; --warn:#E0A84A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body)}
+.wrap{max-width:880px;margin:0 auto;padding-inline:16px;padding-block:28px 72px}
+header.top{border-bottom:2px solid var(--accent);padding-bottom:16px;margin-bottom:28px}
+.eyebrow{font:500 12px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent-2)}
+h1{font:700 clamp(28px,5vw,38px)/1.12 var(--f-display);margin:8px 0 0;text-wrap:balance}
+h2{font:700 21px/1.25 var(--f-display);margin:0 0 14px;text-wrap:balance}
+h3{font:600 16px/1.3 var(--f-body);margin:0}
+.sub{color:var(--muted);margin:8px 0 0;max-width:62ch}
+.muted{color:var(--muted)}
+.blk{margin-top:40px}
+.blk:first-child{margin-top:0}
+.note{font-size:13px;color:var(--muted);margin:12px 0 0;max-width:72ch}
+
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.rule{background:var(--surface);padding:14px 16px;display:grid;gap:2px}
+.rule b{font:700 26px/1.1 var(--f-display);color:var(--accent);font-variant-numeric:tabular-nums}
+.rule span{color:var(--muted);font-size:13px}
+
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.mode{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.mode.main{border-color:var(--accent);box-shadow:0 10px 28px -20px var(--accent)}
+.mode p{margin:0;color:var(--muted);font-size:14px}
+.mode .act{margin-top:auto;padding-top:4px}
+.cfg{display:grid;gap:10px}
+.cfg label{font-size:12px;color:var(--muted);display:grid;gap:4px}
+.cfg label.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink)}
+select{font:14px var(--f-body);padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+.warnmsg{color:var(--ko)!important}
+
+.btn{font:600 14px/1 var(--f-body);padding:12px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.quiet{background:transparent;border-color:var(--line);color:var(--muted)}
+.btn.danger{background:var(--ko);border-color:var(--ko);color:var(--on-accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.opt:focus-visible,select:focus-visible,.grid button:focus-visible,input:focus-visible{outline:3px solid var(--accent-2);outline-offset:2px}
+
+.dom{margin-top:18px}
+.dom h3{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.dom h3 .n{font:500 12px var(--f-mono);color:var(--muted)}
+.th{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
+.th li{display:grid;grid-template-columns:minmax(0,1fr) 44px 150px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.th .tc{font:500 12px var(--f-mono);color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.th .tr{display:flex;align-items:center;gap:8px;font:500 12px var(--f-mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+.mini{flex:1;height:6px;border-radius:3px;background:var(--line);position:relative;overflow:hidden}
+.mini b{position:absolute;inset:0 auto 0 0;background:var(--ok);border-radius:3px}
+.mini b.ko{background:var(--ko)}
+.th .tr .muted{font-family:var(--f-body);font-size:12px}
+
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+.empty{padding:18px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:14px}
+
+.pill{font:600 11px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:4px;display:inline-block}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.ko{background:var(--ko-soft);color:var(--ko)}
+
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.bar .mode-l{font:500 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.bar .pos{font:500 13px var(--f-mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+.prog{flex:1;min-width:120px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);transition:width .2s}
+.timer{font:500 15px var(--f-mono);font-variant-numeric:tabular-nums}
+.timer.low{color:var(--ko)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px;margin-top:20px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{font:500 11px/1 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;padding:5px 8px;border-radius:4px;background:var(--accent-soft);color:var(--accent)}
+.chip.soft{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.chip.cas{background:transparent;border:1px solid var(--warn);color:var(--warn)}
+.qtext{font:500 19px/1.5 var(--f-display);margin:0 0 20px;max-width:68ch}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:15px/1.45 var(--f-body);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--accent-2)}
+.opt .lt{font:500 13px/1.6 var(--f-mono);color:var(--muted);flex:none;width:16px}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.sel .lt{color:var(--accent)}
+.opt.good{border-color:var(--ok);background:var(--ok-soft)}
+.opt.bad{border-color:var(--ko);background:var(--ko-soft)}
+.opt:disabled{cursor:default;opacity:1}
+.fb{margin-top:18px;padding:14px 16px;border-radius:8px;background:var(--ok-soft);border:1px solid var(--ok)}
+.fb.ko{background:var(--ko-soft);border-color:var(--ko)}
+.fb b{display:block;margin-bottom:4px}
+.fb .ga{font-weight:500;margin-bottom:6px}
+.fb p{margin:6px 0 0;font-size:14px}
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;justify-content:space-between;align-items:center}
+.nav .grp{display:flex;gap:10px;flex-wrap:wrap}
+.kbd{font-size:12px;color:var(--muted);margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:4px;margin-top:20px}
+.grid button{font:500 12px var(--f-mono);padding:7px 0;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--muted);cursor:pointer;font-variant-numeric:tabular-nums}
+.grid button.a{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-2)}
+.grid button.cur{outline:2px solid var(--accent);outline-offset:1px}
+.confirm{margin-top:16px;padding:12px 14px;border:1px solid var(--warn);border-radius:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface)}
+.confirm span{flex:1;min-width:200px;font-size:14px}
+
+.score{display:flex;gap:20px 28px;align-items:center;flex-wrap:wrap}
+.big{font:700 60px/1 var(--f-display);color:var(--accent);font-variant-numeric:tabular-nums}
+.score .det{display:grid;gap:8px}
+.score .det p{margin:0;color:var(--muted);font-size:14px;max-width:52ch}
+.dbars{display:grid;gap:14px;margin-top:24px}
+.dl{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.dl b{font:500 13px var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.track{position:relative;height:8px;background:var(--line);border-radius:4px;margin-top:6px}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--ok)}
+.track i.ko{background:var(--ko)}
+.track .m{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.45}
+.legend{font-size:12px;color:var(--muted);margin-top:10px}
+.revh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:36px}
+.revh h2{margin:0}
+.revh label{font-size:14px;display:flex;gap:8px;align-items:center}
+.rev{display:grid;gap:12px;margin-top:16px}
+.ri{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.ri .rq{margin:0 0 10px;font-weight:500}
+.ri .ans{font-size:14px;margin:4px 0;padding-left:22px;position:relative}
+.ri .ans::before{position:absolute;left:0;font:600 13px var(--f-mono)}
+.ri .ans.y::before{content:"✗";color:var(--ko)}
+.ri .ans.y.ok::before{content:"✓";color:var(--ok)}
+.ri .ans.g::before{content:"✓";color:var(--ok)}
+.ri .x{font-size:14px;color:var(--muted);margin:10px 0 0}
+.res-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.foot{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.foot span{flex:1;min-width:220px}
+/* Bandeau « session en cours » (reprise après fermeture de l'appli) */
+.resume{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;margin-bottom:28px;padding:14px 16px;border:1px solid var(--accent);border-radius:12px;background:var(--accent-soft)}
+.resume b{display:block;color:var(--accent)}
+.resume span{font-size:14px;color:var(--muted)}
+.resume .grp{display:flex;gap:10px}
+.wrap{padding-top:max(28px,calc(env(safe-area-inset-top) + 12px));padding-bottom:max(72px,calc(env(safe-area-inset-bottom) + 40px))}
+@media (max-width:520px){
+  .wrap{padding-top:max(18px,calc(env(safe-area-inset-top) + 8px))}
+  header.top{margin-bottom:22px}
+  .th li{grid-template-columns:minmax(0,1fr) 34px 96px;gap:8px}
+  .card{padding:16px}
+  .qtext{font-size:17px}
+  .big{font-size:48px}
+  .opt{padding:14px;font-size:16px}
+  .nav,.nav .grp{width:100%}
+  .nav .grp .btn{flex:1}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(42px,1fr))}
+  .grid button{padding:10px 0}
+  select{font-size:16px}
+}
+/* écran tactile : pas de clavier, cibles d'au moins 44 px */
+@media (hover:none){
+  .kbd{display:none}
+  .btn{min-height:44px}
+  .opt{min-height:48px}
+}
+@media (prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">Trust Audit &amp; Co · Préparation à l'examen</div>
+    <h1>Prépa certification DPO</h1>
+    <p class="sub">Entraînement au QCM de certification des compétences du délégué à la protection des données, selon le référentiel de la CNIL.</p>
+  </header>
+
+  <main>
+    <div id="v-home">
+      <div class="resume" id="resume" hidden></div>
+      <section class="blk">
+        <h2>L'examen en chiffres</h2>
+        <div class="rules">
+          <div class="rule"><b>100</b><span>questions à choix multiples</span></div>
+          <div class="rule"><b>30 %</b><span>de cas pratiques au minimum</span></div>
+          <div class="rule"><b>75 %</b><span>de bonnes réponses au global</span></div>
+          <div class="rule"><b>50 %</b><span>au minimum dans chaque domaine</span></div>
+          <div class="rule"><b>3 ans</b><span>de validité du certificat</span></div>
+        </div>
+        <p class="note">Modalités publiées par les organismes certificateurs agréés par la CNIL. La durée (environ 2 heures) et la forme exacte des questions varient d'un organisme à l'autre : vérifie-les à l'inscription. Prérequis : 2 ans d'expérience en lien avec les missions du DPO, ou 2 ans d'expérience professionnelle et 35 heures de formation.</p>
+      </section>
+
+      <section class="blk">
+        <h2>S'entraîner</h2>
+        <div class="modes">
+          <div class="mode main">
+            <h3>Examen blanc</h3>
+            <p>100 questions tirées au hasard dans les trois domaines, dont au moins 30 cas pratiques, en 2 heures. La correction et le verdict arrivent à la fin, selon les seuils de l'examen.</p>
+            <div class="act"><button type="button" class="btn" data-act="exam" id="go-exam">Commencer l'examen blanc</button></div>
+          </div>
+          <div class="mode">
+            <h3>Entraînement ciblé</h3>
+            <p>La correction et l'explication s'affichent après chaque réponse.</p>
+            <div class="cfg">
+              <label for="cfg-dom">Domaine
+                <select id="cfg-dom"></select>
+              </label>
+              <label for="cfg-th">Thème
+                <select id="cfg-th"></select>
+              </label>
+              <label for="cfg-n">Nombre de questions
+                <select id="cfg-n">
+                  <option value="10">10</option>
+                  <option value="20" selected>20</option>
+                  <option value="40">40</option>
+                  <option value="0">Toutes</option>
+                </select>
+              </label>
+              <label class="chk" for="cfg-cas"><input type="checkbox" id="cfg-cas"> Cas pratiques uniquement</label>
+            </div>
+            <p id="train-msg" class="warnmsg" hidden></p>
+            <div class="act"><button type="button" class="btn ghost" data-act="train" id="go-train">Lancer l'entraînement</button></div>
+          </div>
+          <div class="mode">
+            <h3>Mes erreurs</h3>
+            <p id="err-n"></p>
+            <p>Reprend les questions auxquelles ta dernière réponse était fausse, jusqu'à ce que tu les réussisses.</p>
+            <div class="act"><button type="button" class="btn ghost" data-act="err" id="go-err">Revoir mes erreurs</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="blk">
+        <h2>Historique des examens blancs</h2>
+        <div id="hist"></div>
+      </section>
+
+      <section class="blk">
+        <h2>Programme couvert</h2>
+        <p class="note" id="bank-sum"></p>
+        <div id="themes"></div>
+      </section>
+
+      <div class="foot">
+        <span>Ta progression est enregistrée dans ce navigateur uniquement. Elle ne suit pas d'un appareil à l'autre.</span>
+        <button type="button" class="btn quiet" data-act="reset">Effacer ma progression</button>
+      </div>
+      <div class="confirm" id="reset-confirm" hidden>
+        <span>Effacer l'historique des examens et les résultats par question ? Cette action est définitive.</span>
+        <button type="button" class="btn danger" data-act="reset-yes">Effacer</button>
+        <button type="button" class="btn quiet" data-act="reset-no">Annuler</button>
+      </div>
+    </div>
+
+    <div id="v-quiz" hidden>
+      <div class="bar">
+        <span class="mode-l" id="qz-mode"></span>
+        <span class="pos" id="qz-pos"></span>
+        <div class="prog" aria-hidden="true"><i id="qz-prog"></i></div>
+        <span class="timer" id="qz-timer" title="Temps restant"></span>
+      </div>
+      <div class="card" id="qz-card">
+        <div class="chips" id="qz-chips"></div>
+        <p class="qtext" id="qz-q"></p>
+        <div class="opts" id="qz-opts"></div>
+        <div class="fb" id="qz-fb" hidden></div>
+        <div class="nav">
+          <div class="grp">
+            <button type="button" class="btn ghost" data-act="prev" id="qz-prev">Précédente</button>
+            <button type="button" class="btn" data-act="next" id="qz-next">Question suivante</button>
+          </div>
+          <div class="grp">
+            <button type="button" class="btn quiet" data-act="finish" id="qz-finish">Terminer</button>
+            <button type="button" class="btn quiet" data-act="quit">Quitter</button>
+          </div>
+        </div>
+        <div class="confirm" id="qz-confirm" hidden></div>
+        <p class="kbd">Clavier : touches A à D (ou 1 à 4) pour répondre, Entrée pour continuer.</p>
+      </div>
+      <div class="grid" id="qz-grid" hidden></div>
+    </div>
+
+    <div id="v-res" hidden>
+      <section class="blk">
+        <div class="eyebrow" id="rs-kind"></div>
+        <h2 style="margin-top:6px" id="rs-title"></h2>
+        <div class="score">
+          <div class="big" id="rs-big"></div>
+          <div class="det">
+            <div id="rs-verdict"></div>
+            <p id="rs-detail"></p>
+          </div>
+        </div>
+        <div class="dbars" id="rs-dom"></div>
+        <p class="legend">Le trait vertical marque le seuil de 50 % exigé dans chaque domaine.</p>
+        <div class="res-act">
+          <button type="button" class="btn" data-act="home">Retour à l'accueil</button>
+          <button type="button" class="btn ghost" data-act="err" id="rs-err">Revoir mes erreurs</button>
+        </div>
+      </section>
+      <div class="revh">
+        <h2>Correction détaillée</h2>
+        <label for="rs-only"><input type="checkbox" id="rs-only"> Erreurs seulement</label>
+      </div>
+      <div class="rev" id="rs-list"></div>
+    </div>
+  </main>
+</div>
+<script>
+// Domaine 1 : réglementation générale et mesures de conformité.
+// Format : [domaine, thème, cas pratique (0/1), question, [bonne réponse, leurre, leurre, leurre], explication]
+// La bonne réponse est toujours la première ; l'ordre est mélangé à l'affichage.
+window.QB = (window.QB || []).concat([
+["D1","Cadre et champ",0,"À partir de quelle date le RGPD est-il applicable dans l'ensemble des États membres ?",["Le 25 mai 2018","Le 27 avril 2016","Le 24 mai 2016","Le 1er janvier 2019"],"Le règlement (UE) 2016/679 a été adopté le 27 avril 2016, est entré en vigueur le 24 mai 2016 et s'applique depuis le 25 mai 2018 (art. 99)."],
+["D1","Cadre et champ",0,"Le RGPD s'applique-t-il à une personne qui tient, pour elle-même, un carnet d'adresses de sa famille et de ses amis ?",["Non, il s'agit d'une activité strictement personnelle ou domestique exclue du champ du règlement","Oui, dès lors que le carnet est tenu sous forme électronique","Oui, mais seules les obligations d'information s'appliquent","Non, sauf si le carnet contient plus de 250 contacts"],"Art. 2.2.c : le RGPD ne s'applique pas aux traitements effectués par une personne physique dans le cadre d'une activité strictement personnelle ou domestique (considérant 18)."],
+["D1","Cadre et champ",1,"Une société établie uniquement aux États-Unis vend en ligne des vêtements à des clients français, avec un site en français et des prix en euros. Elle n'a aucun établissement dans l'Union. Quelle affirmation est exacte ?",["Le RGPD s'applique au titre du ciblage, et elle doit en principe désigner un représentant dans l'Union","Le RGPD ne s'applique pas, faute d'établissement dans l'Union","Le RGPD s'applique uniquement si les serveurs sont situés dans l'Union","Seule la loi américaine s'applique, sauf accord du client"],"Art. 3.2.a : le RGPD s'applique au responsable non établi dans l'Union lorsque le traitement est lié à l'offre de biens ou de services à des personnes qui se trouvent dans l'Union. Art. 27 : il désigne par écrit un représentant dans l'Union, sauf exceptions (traitement occasionnel, à faible risque, sans données sensibles à grande échelle)."],
+["D1","Cadre et champ",0,"Les traitements réalisés par les autorités compétentes à des fins de prévention et de détection des infractions pénales relèvent principalement :",["De la directive (UE) 2016/680, transposée dans la loi Informatique et Libertés","Du RGPD, sans aucune adaptation","Du règlement (UE) 2018/1725","De la directive ePrivacy 2002/58/CE"],"Art. 2.2.d RGPD : ces traitements sont exclus du RGPD et relèvent de la directive « police-justice » 2016/680, transposée au titre III de la loi du 6 janvier 1978. Le règlement 2018/1725 concerne les institutions de l'Union."],
+["D1","Cadre et champ",0,"Le RGPD comporte :",["99 articles et 173 considérants","91 articles et 99 considérants","173 articles et 99 considérants","110 articles et 150 considérants"],"Le RGPD compte 11 chapitres, 99 articles et 173 considérants. Les considérants éclairent l'interprétation des articles."],
+["D1","Cadre et champ",0,"En France, la loi Informatique et Libertés du 6 janvier 1978 :",["Reste en vigueur et précise ou complète le RGPD dans les marges de manœuvre laissées aux États","A été abrogée le 25 mai 2018","Ne s'applique plus qu'au secteur public","Ne s'applique qu'aux traitements antérieurs à 2018"],"La loi n° 78-17, réécrite par l'ordonnance du 12 décembre 2018 et complétée par le décret n° 2019-536 du 29 mai 2019, met en œuvre les marges de manœuvre nationales (âge du consentement des mineurs, données d'infraction, NIR, directives post mortem, etc.)."],
+
+["D1","Définitions",0,"Selon la CJUE (arrêt Breyer, C-582/14, 2016), une adresse IP dynamique enregistrée par l'exploitant d'un site :",["Peut constituer une donnée personnelle si l'exploitant dispose de moyens légaux raisonnables de faire identifier la personne","N'est jamais une donnée personnelle car elle change régulièrement","N'est une donnée personnelle que pour le fournisseur d'accès","Est une donnée sensible au sens de l'article 9"],"La Cour juge qu'une adresse IP dynamique est une donnée personnelle pour l'exploitant dès lors qu'il dispose de moyens légaux de faire identifier la personne grâce aux informations détenues par un tiers (le fournisseur d'accès)."],
+["D1","Définitions",0,"Pour le responsable qui conserve la table de correspondance, des données pseudonymisées (nom remplacé par un identifiant) sont :",["Des données personnelles soumises au RGPD","Des données anonymes exclues du RGPD","Des données personnelles uniquement si la table est conservée par le même service","Des données sensibles"],"Art. 4.5 et considérant 26 : les données pseudonymisées, qui peuvent être attribuées à une personne au moyen d'informations supplémentaires, restent des données personnelles. La CJUE (CEPD c/ CRU, C-413/23 P, 4 septembre 2025) a admis qu'elles peuvent ne pas l'être pour un destinataire qui ne dispose d'aucun moyen raisonnable de réidentification."],
+["D1","Définitions",0,"Les données concernant une personne décédée :",["Ne relèvent pas du RGPD, mais la loi française permet à chacun de donner des directives sur le sort de ses données après sa mort","Relèvent pleinement du RGPD pendant 10 ans","Sont des données sensibles","Doivent être effacées dans le mois suivant le décès"],"Considérant 27 : le RGPD ne s'applique pas aux données des personnes décédées. L'article 85 de la loi Informatique et Libertés organise les directives post mortem, générales ou particulières."],
+["D1","Définitions",0,"La simple consultation de données personnelles à l'écran, sans enregistrement ni modification :",["Constitue un traitement","Ne constitue pas un traitement","Constitue un traitement uniquement si elle est journalisée","Constitue un traitement seulement pour les données sensibles"],"Art. 4.2 : le traitement couvre toute opération, automatisée ou non : collecte, enregistrement, conservation, consultation, utilisation, communication, effacement, destruction, etc."],
+["D1","Définitions",0,"Le responsable du traitement est la personne ou l'organisme qui :",["Détermine les finalités et les moyens du traitement","Met en œuvre techniquement le traitement","Héberge les données","Est désigné comme tel dans le registre, quel que soit son rôle réel"],"Art. 4.7. La qualification dépend de l'influence réelle sur les finalités et les moyens essentiels, non de la seule désignation contractuelle (lignes directrices EDPB 07/2020)."],
+["D1","Définitions",0,"Une autorité publique qui reçoit des données dans le cadre d'une mission d'enquête particulière conforme au droit de l'Union ou d'un État membre :",["N'est pas considérée comme un destinataire","Est un sous-traitant","Est un responsable conjoint","Est un tiers devant être mentionné nominativement dans l'information"],"Art. 4.9 : ces autorités (par exemple l'administration fiscale lors d'un contrôle) ne sont pas considérées comme des destinataires. On parle couramment de « tiers autorisés »."],
+["D1","Définitions",0,"Le profilage, au sens du RGPD, est :",["Un traitement automatisé utilisant des données pour évaluer certains aspects personnels d'une personne, notamment pour analyser ou prédire son comportement","Toute décision prise sans intervention humaine","Tout traitement de données sensibles","La constitution d'un fichier de prospects"],"Art. 4.4. Le profilage n'est pas en soi une décision automatisée : l'article 22 vise les décisions fondées exclusivement sur un traitement automatisé qui produisent des effets juridiques ou significatifs."],
+
+["D1","Principes",0,"Lequel de ces éléments n'est pas un principe énoncé à l'article 5 du RGPD ?",["La portabilité des données","La minimisation des données","La limitation de la conservation","L'exactitude"],"Art. 5 : licéité, loyauté et transparence ; limitation des finalités ; minimisation ; exactitude ; limitation de la conservation ; intégrité et confidentialité ; responsabilité (5.2). La portabilité est un droit (art. 20)."],
+["D1","Principes",0,"Le principe de responsabilité (accountability) impose au responsable du traitement :",["De respecter les principes et d'être en mesure de démontrer qu'il les respecte","De souscrire une assurance couvrant les amendes","De faire certifier ses traitements","De désigner un DPO dans tous les cas"],"Art. 5.2 et 24 : le responsable met en œuvre des mesures appropriées et doit pouvoir démontrer la conformité (registre, AIPD, procédures, preuves)."],
+["D1","Principes",0,"Selon le principe de minimisation, les données doivent être :",["Adéquates, pertinentes et limitées à ce qui est nécessaire au regard des finalités","Conservées le moins longtemps possible, quelle que soit la finalité","Chiffrées dès leur collecte","Collectées uniquement auprès de la personne concernée"],"Art. 5.1.c. La durée de conservation relève d'un autre principe (5.1.e), le chiffrement de la sécurité (5.1.f et art. 32)."],
+["D1","Principes",0,"Un traitement ultérieur à des fins d'archivage dans l'intérêt public, de recherche scientifique ou historique ou de statistiques est :",["Réputé compatible avec les finalités initiales, sous réserve des garanties de l'article 89","Toujours interdit sans nouveau consentement","Libre de toute obligation","Soumis à autorisation préalable de la CNIL"],"Art. 5.1.b et 89.1 : ces traitements ultérieurs ne sont pas considérés comme incompatibles, à condition de prévoir des garanties appropriées (minimisation, pseudonymisation lorsque c'est possible)."],
+["D1","Principes",0,"Pour apprécier si une finalité ultérieure est compatible avec la finalité initiale (hors consentement ou texte), le responsable tient compte notamment :",["Du lien entre les finalités, du contexte de la collecte, de la nature des données, des conséquences et des garanties","Uniquement de l'avis du DPO","Uniquement de l'intérêt économique du traitement","De l'ancienneté des données"],"Art. 6.4 : lien entre finalités, contexte de la collecte (relation avec les personnes), nature des données, conséquences possibles, existence de garanties (chiffrement, pseudonymisation)."],
+["D1","Principes",0,"Laquelle de ces descriptions de l'archivage intermédiaire est exacte ?",["Données qui ne sont plus utiles au quotidien mais conservées pour une obligation légale ou un contentieux, avec un accès restreint","Données utilisées couramment par les services opérationnels","Données conservées sans limite pour leur intérêt historique","Données transférées hors de l'Union pour réduire les coûts"],"Base active (usage courant), archivage intermédiaire (accès restreint, durée liée aux obligations légales ou aux délais de prescription), archivage définitif (intérêt historique, scientifique ou statistique). Voir le guide de la CNIL sur les durées de conservation."],
+["D1","Principes",1,"Le maire d'une commune veut utiliser le fichier des familles inscrites à la cantine scolaire pour leur adresser une lettre présentant son bilan avant les élections. Que lui conseilles-tu ?",["Refuser : cette réutilisation est incompatible avec la gestion de la cantine et constitue un détournement de finalité","Accepter, les données appartenant à la commune","Accepter si le courrier est envoyé par la poste","Accepter si les familles peuvent se désinscrire ensuite"],"Principe de limitation des finalités (art. 5.1.b). La CNIL rappelle régulièrement que les fichiers des collectivités ne peuvent pas servir à la communication politique. Le détournement de finalité est aussi un délit (art. 226-21 du code pénal)."],
+
+["D1","Bases légales",0,"Laquelle de ces propositions n'est pas une base légale prévue à l'article 6 du RGPD ?",["L'intérêt commercial du sous-traitant","L'exécution d'un contrat auquel la personne est partie","Le respect d'une obligation légale du responsable","La sauvegarde des intérêts vitaux"],"Art. 6.1 : consentement, contrat (ou mesures précontractuelles), obligation légale, intérêts vitaux, mission d'intérêt public ou exercice de l'autorité publique, intérêts légitimes du responsable ou d'un tiers."],
+["D1","Bases légales",0,"Une autorité publique peut-elle fonder sur l'intérêt légitime les traitements qu'elle réalise dans l'exécution de ses missions ?",["Non, l'article 6.1 l'exclut pour ces traitements","Oui, sans restriction","Oui, si le DPO l'approuve","Oui, si une AIPD a été réalisée"],"Art. 6.1, dernier alinéa. Les autorités publiques s'appuient en général sur la mission d'intérêt public ou l'obligation légale."],
+["D1","Bases légales",1,"Une entreprise de 300 salariés veut installer une application de suivi des déplacements professionnels. La DRH propose de recueillir le consentement de chaque salarié. Que conseilles-tu ?",["Le consentement est rarement libre dans la relation de travail ; une autre base, comme l'intérêt légitime, est en principe plus adaptée","Le consentement est la base la plus sûre et suffit à rendre le traitement licite","Le consentement est valable s'il figure dans le contrat de travail","Aucune base légale n'est nécessaire pour les données des salariés"],"Lignes directrices EDPB 05/2020 : en raison du déséquilibre de la relation de travail, le consentement des salariés n'est valable qu'exceptionnellement (aucune conséquence en cas de refus). L'intérêt légitime suppose une mise en balance des intérêts et le respect du code du travail (information, CSE)."],
+["D1","Bases légales",0,"Pour être valable, le consentement doit être :",["Libre, spécifique, éclairé et univoque, exprimé par une déclaration ou un acte positif clair","Écrit et signé de façon manuscrite","Renouvelé chaque année","Recueilli par le DPO"],"Art. 4.11 et 7. L'écrit n'est pas exigé, mais le responsable doit pouvoir démontrer que la personne a consenti (7.1)."],
+["D1","Bases légales",0,"Une case pré-cochée « J'accepte de recevoir les offres de nos partenaires » :",["Ne permet pas de recueillir un consentement valable","Est valable si la personne peut la décocher","Est valable pour les clients existants","Est valable si elle est accompagnée d'un lien vers la politique de confidentialité"],"Considérant 32 et CJUE, Planet49, C-673/17, 1er octobre 2019 : le silence, les cases cochées par défaut et l'inactivité ne valent pas consentement."],
+["D1","Bases légales",0,"Le retrait du consentement :",["Doit être aussi simple que son expression et ne remet pas en cause la licéité du traitement antérieur","Rend illicite l'ensemble du traitement réalisé auparavant","Ne peut intervenir qu'après un délai d'un an","Doit être motivé par la personne"],"Art. 7.3 : la personne peut retirer son consentement à tout moment, aussi simplement qu'elle l'a donné, et elle en est informée avant de consentir."],
+["D1","Bases légales",0,"En France, pour l'offre directe de services de la société de l'information (un réseau social par exemple) fondée sur le consentement, un mineur peut consentir seul à partir de :",["15 ans","13 ans","16 ans","18 ans"],"Art. 45 de la loi Informatique et Libertés, qui use de la marge laissée par l'article 8 RGPD (16 ans par défaut, 13 ans au minimum). En dessous de 15 ans, le consentement est donné conjointement par le mineur et le ou les titulaires de l'autorité parentale."],
+["D1","Bases légales",0,"Le traitement des données d'un client nécessaire à la livraison de sa commande repose en principe sur :",["L'exécution du contrat","Le consentement","L'intérêt légitime","L'obligation légale"],"Art. 6.1.b. Le traitement doit être objectivement nécessaire au contrat ; la CJUE (Meta Platforms, C-252/21, 4 juillet 2023) refuse par exemple cette base pour la publicité personnalisée d'un réseau social."],
+["D1","Bases légales",0,"La conservation des factures pendant 10 ans par une entreprise repose sur :",["Une obligation légale","Le consentement des clients","L'intérêt légitime","La mission d'intérêt public"],"Art. 6.1.c. Le code de commerce (art. L123-22) impose de conserver les documents comptables et les pièces justificatives pendant 10 ans."],
+["D1","Bases légales",0,"Le recours à l'intérêt légitime suppose :",["Un intérêt légitime réel, la nécessité du traitement et une mise en balance avec les droits et les attentes raisonnables des personnes","Uniquement l'accord du DPO","Une autorisation de la CNIL","L'absence totale d'impact pour les personnes"],"Art. 6.1.f et considérant 47 ; lignes directrices EDPB 1/2024 : test en trois étapes (légitimité de l'intérêt, nécessité, mise en balance). Le responsable documente cette analyse."],
+
+["D1","Données sensibles",0,"Laquelle de ces données ne fait pas partie des catégories particulières de l'article 9 ?",["Le numéro de carte bancaire","Les données génétiques","L'appartenance syndicale","L'orientation sexuelle"],"Art. 9.1 : origine raciale ou ethnique, opinions politiques, convictions religieuses ou philosophiques, appartenance syndicale, données génétiques, données biométriques servant à identifier une personne de manière unique, santé, vie sexuelle ou orientation sexuelle. Les données bancaires doivent être protégées, mais ne sont pas des données sensibles au sens de l'article 9."],
+["D1","Données sensibles",0,"Le traitement de données de santé par un service de médecine du travail pour apprécier l'aptitude d'un salarié est permis par :",["L'exception de l'article 9.2.h (médecine du travail, sous la responsabilité d'un professionnel soumis au secret)","Le seul consentement explicite du salarié","L'intérêt légitime de l'employeur","Aucune exception : il est interdit"],"Art. 9.2.h et 9.3 : traitement nécessaire à la médecine préventive ou du travail, à l'appréciation de la capacité de travail, aux diagnostics et aux soins, par un professionnel soumis au secret ou sous sa responsabilité."],
+["D1","Données sensibles",0,"Pour traiter des données sensibles, le responsable doit :",["Disposer d'une base légale de l'article 6 et d'une exception de l'article 9.2","Disposer seulement d'une exception de l'article 9.2","Obtenir une autorisation préalable de la CNIL dans tous les cas","Seulement réaliser une AIPD"],"L'interdiction de principe de l'article 9.1 est levée par une exception de l'article 9.2, mais le traitement doit aussi reposer sur une base légale de l'article 6 (CJUE, Meta Platforms, C-252/21)."],
+["D1","Données sensibles",1,"Une entreprise de gardiennage veut constituer un fichier des condamnations pénales de ses candidats, à partir de recherches sur Internet. Quelle analyse retiens-tu ?",["C'est interdit : les données d'infraction ne peuvent être traitées que dans les cas prévus par l'article 10 RGPD et l'article 46 de la loi Informatique et Libertés","C'est possible avec le consentement du candidat","C'est possible si le fichier est chiffré","C'est possible si le fichier est inscrit au registre"],"Art. 10 RGPD : ces données ne sont traitées que sous le contrôle de l'autorité publique ou si le droit le permet ; l'article 46 de la loi de 1978 limite la liste des personnes autorisées. Dans la sécurité privée, le CNAPS délivre la carte professionnelle après enquête : l'employeur vérifie la carte, il ne constitue pas son propre fichier."],
+["D1","Données sensibles",0,"Des données sensibles rendues manifestement publiques par la personne elle-même :",["Peuvent être traitées sur le fondement de l'article 9.2.e, cette exception s'interprétant strictement","Perdent leur caractère de données personnelles","Peuvent être réutilisées librement pour toute finalité","Ne peuvent jamais être traitées"],"Art. 9.2.e. La CJUE (Meta Platforms, C-252/21) exige que la personne ait explicitement choisi de rendre ces données accessibles au public ; la simple consultation d'un site ne suffit pas. Les autres règles du RGPD continuent de s'appliquer."],
+["D1","Données sensibles",0,"En France, l'utilisation du numéro d'inscription au répertoire (NIR, ou « numéro de sécurité sociale ») :",["Est encadrée par un décret qui fixe les catégories de responsables et les finalités autorisées","Est libre pour tout employeur et toute finalité","Est interdite dans tous les cas","N'est soumise qu'au consentement de la personne"],"Art. 30 de la loi Informatique et Libertés et décret « cadre NIR » n° 2019-341 du 19 avril 2019 : seuls certains responsables peuvent l'utiliser, pour certaines finalités (protection sociale, paie, santé, fiscalité…)."],
+["D1","Données sensibles",0,"L'hébergement de données de santé recueillies lors d'activités de prévention, de diagnostic ou de soins, pour le compte d'un établissement de santé :",["Doit être confié à un hébergeur certifié HDS","Est libre si le contrat contient une clause de confidentialité","Doit être autorisé au cas par cas par l'ARS","Doit être réalisé en interne exclusivement"],"Art. L1111-8 du code de la santé publique : l'hébergeur de données de santé doit être certifié (certification HDS, dont le référentiel a été révisé en 2024)."],
+
+["D1","Droits des personnes",0,"Dans quel délai le responsable doit-il répondre à une demande d'exercice de droits ?",["Dans les meilleurs délais et au plus tard dans un mois, prolongeable de deux mois si nécessaire en informant la personne","Dans un délai de 72 heures","Dans un délai de deux mois, non prolongeable","Dans un délai de 15 jours ouvrés"],"Art. 12.3 : un mois à compter de la réception ; prolongation de deux mois selon la complexité et le nombre de demandes, en informant la personne des motifs dans le délai d'un mois."],
+["D1","Droits des personnes",1,"Une association reçoit le 3 mars une demande d'accès simple et complète. Sans prolongation, jusqu'à quand a-t-elle pour répondre ?",["Jusqu'au 3 avril","Jusqu'au 6 mars","Jusqu'au 3 mai","Jusqu'au 3 juin"],"Art. 12.3 : un mois à compter de la réception. Selon les lignes directrices EDPB 01/2022, le délai expire le même jour du mois suivant. La prolongation de deux mois n'est possible qu'en cas de complexité ou de demandes nombreuses, en informant la personne dans le premier mois."],
+["D1","Droits des personnes",0,"Face à une demande manifestement infondée ou excessive, notamment répétitive, le responsable peut :",["Exiger des frais raisonnables ou refuser, en démontrant le caractère manifestement infondé ou excessif","Ignorer la demande sans répondre","Facturer librement le traitement de la demande","Transmettre automatiquement la demande à la CNIL"],"Art. 12.5 : la charge de la preuve pèse sur le responsable. Il informe la personne de son refus, des motifs et de la possibilité d'introduire une réclamation et un recours (12.4)."],
+["D1","Droits des personnes",1,"Un client demande l'accès à ses données par un courriel envoyé depuis l'adresse enregistrée dans son compte. Le service client exige systématiquement une copie de sa carte d'identité. Qu'en penses-tu ?",["Cette exigence est disproportionnée : un justificatif ne peut être demandé qu'en cas de doute raisonnable sur l'identité","C'est obligatoire pour toute demande d'accès","C'est recommandé, à condition de conserver la copie 5 ans","C'est possible uniquement pour les demandes d'effacement"],"Art. 12.6 : le responsable ne peut demander des informations supplémentaires qu'en cas de doute raisonnable sur l'identité. La CNIL juge disproportionné d'exiger systématiquement un justificatif, en particulier quand la demande vient d'un espace authentifié ou d'une adresse connue."],
+["D1","Droits des personnes",0,"Selon la CJUE (Pankki S, C-579/21, 22 juin 2023), au titre du droit d'accès, la personne peut obtenir :",["Les dates et les finalités des consultations de ses données, mais en principe pas l'identité des salariés qui les ont consultées","L'identité de tous les salariés ayant consulté ses données, dans tous les cas","Uniquement une copie de ses données, sans information sur les consultations","Les journaux techniques complets du système"],"Les salariés qui agissent sous l'autorité du responsable ne sont pas des destinataires. Leur identité n'est communiquée que si elle est indispensable à l'exercice des droits de la personne, en tenant compte des droits de ces salariés."],
+["D1","Droits des personnes",0,"La copie des données fournie au titre de l'article 15.3 :",["Doit être une reproduction fidèle et intelligible, qui peut comprendre des extraits de documents lorsque c'est indispensable","Peut se limiter à un résumé des catégories de données","Est facturée dès la première demande","N'est due que pour les données sensibles"],"CJUE, Österreichische Datenschutzbehörde, C-487/21, 4 mai 2023. La première copie est gratuite ; des frais raisonnables peuvent être demandés pour les copies supplémentaires (15.3)."],
+["D1","Droits des personnes",1,"Un salarié en conflit avec son employeur demande la copie de tous les courriels qui le concernent. Quelle réponse est conforme ?",["Communiquer ses données figurant dans les courriels, en occultant si nécessaire les informations qui porteraient atteinte aux droits de tiers","Refuser en bloc, les courriels appartenant à l'employeur","Communiquer tous les courriels intégralement, y compris les données des autres salariés","Refuser, car un contentieux est en cours"],"Le droit d'accès porte sur toutes les données personnelles, y compris dans les courriels professionnels. L'article 15.4 impose de préserver les droits d'autrui (occultation), sans justifier un refus global. Un contentieux en cours n'exclut pas le droit d'accès."],
+["D1","Droits des personnes",0,"Le droit à la portabilité s'applique :",["Aux données fournies par la personne, traitées de manière automatisée sur la base du consentement ou du contrat","À toutes les données, quelle que soit la base légale","Uniquement aux données traitées par des autorités publiques","Aux données papier archivées"],"Art. 20.1. Il ne s'applique pas aux traitements nécessaires à une mission d'intérêt public (20.3), ni à ceux fondés sur l'intérêt légitime ou sur une obligation légale."],
+["D1","Droits des personnes",0,"Lorsqu'une personne s'oppose à la prospection commerciale la concernant :",["Le responsable doit cesser le traitement à cette fin, sans qu'elle ait à motiver sa demande","Le responsable peut poursuivre s'il démontre un intérêt légitime impérieux","La personne doit justifier d'une raison tenant à sa situation particulière","L'opposition ne prend effet qu'après un an"],"Art. 21.2 et 21.3 : l'opposition à la prospection, y compris au profilage lié, est absolue. Dans les autres cas (21.1), la personne invoque sa situation particulière et le responsable peut faire valoir des motifs légitimes et impérieux."],
+["D1","Droits des personnes",1,"Une banque analyse, sur la base de l'intérêt légitime, les opérations de ses clients pour détecter la fraude. Un client s'y oppose. Quelle est la règle ?",["La banque peut poursuivre si elle démontre des motifs légitimes et impérieux qui prévalent sur les intérêts du client","La banque doit cesser immédiatement, l'opposition étant absolue","Le client ne peut pas s'opposer à un traitement fondé sur l'intérêt légitime","La banque doit demander l'avis de la CNIL"],"Art. 21.1 : hors prospection, l'opposition se fonde sur la situation particulière de la personne, et le responsable peut poursuivre en démontrant des motifs légitimes et impérieux ou la nécessité pour des droits en justice. Les traitements imposés par la lutte contre le blanchiment relèvent par ailleurs d'une obligation légale, à laquelle on ne peut pas s'opposer."],
+["D1","Droits des personnes",0,"Le droit à l'effacement ne s'applique pas lorsque le traitement est nécessaire :",["Au respect d'une obligation légale ou à la constatation, l'exercice ou la défense de droits en justice","À la prospection commerciale","À l'amélioration des services du responsable","À des statistiques internes de chiffre d'affaires"],"Art. 17.3 : liberté d'expression et d'information, obligation légale ou mission d'intérêt public, santé publique, archivage, recherche ou statistiques (sous conditions), droits en justice."],
+["D1","Droits des personnes",1,"Une ancienne cliente demande l'effacement de toutes ses données. Ses factures de 2023 doivent être conservées au titre du code de commerce. Que fais-tu ?",["Effacer les données qui ne sont plus nécessaires (prospection, compte en ligne) et conserver les factures en archivage intermédiaire, en l'informant de ce motif","Tout effacer, y compris les factures","Refuser toute suppression tant que les factures sont conservées","Anonymiser les factures sans l'en informer"],"Art. 17.3.b : l'obligation légale fait exception à l'effacement, mais seulement pour les données qu'elle concerne. La réponse précise ce qui a été effacé, ce qui est conservé et pour combien de temps."],
+["D1","Droits des personnes",0,"Une personne conteste l'exactitude de ses données. Pendant la vérification, elle peut demander :",["La limitation du traitement","La portabilité de ses données","L'interdiction définitive du traitement","La suppression du registre"],"Art. 18.1.a : la limitation s'applique le temps de vérifier l'exactitude ; les données sont conservées mais ne sont plus utilisées, sauf exceptions (18.2)."],
+["D1","Droits des personnes",0,"Selon la CJUE (SCHUFA, C-634/21, 7 décembre 2023), le calcul automatisé d'un score de solvabilité transmis à une banque :",["Constitue une décision automatisée au sens de l'article 22 lorsque la banque s'appuie de manière déterminante sur ce score","N'est jamais une décision automatisée, car c'est la banque qui décide","N'est pas un traitement de données personnelles","Est interdit dans tous les cas"],"La Cour retient une interprétation large de la « décision » pour éviter de contourner l'article 22. Les exceptions de l'article 22.2 (contrat, droit national, consentement explicite) et les garanties de l'article 22.3 s'appliquent alors."],
+["D1","Droits des personnes",0,"En cas de décision fondée exclusivement sur un traitement automatisé et nécessaire au contrat, la personne a au minimum le droit :",["D'obtenir une intervention humaine, d'exprimer son point de vue et de contester la décision","D'obtenir le code source de l'algorithme","D'exiger une indemnisation automatique","D'obtenir l'avis préalable de la CNIL"],"Art. 22.3. L'information doit aussi porter sur la logique sous-jacente, l'importance et les conséquences prévues (art. 13.2.f, 14.2.g et 15.1.h)."],
+["D1","Droits des personnes",0,"Lorsque les données sont collectées auprès d'un tiers (art. 14), la personne doit être informée :",["Dans un délai raisonnable, au plus tard un mois après l'obtention des données, ou lors de la première communication avec elle","Uniquement si elle le demande","Dans un délai de six mois","Seulement si les données sont sensibles"],"Art. 14.3. Exceptions (14.5) : information déjà détenue, impossibilité ou efforts disproportionnés, obtention prévue par la loi, secret professionnel."],
+["D1","Droits des personnes",0,"Laquelle de ces informations ne fait pas partie de la liste de l'article 13 à fournir lors de la collecte ?",["Le montant du budget consacré à la sécurité","L'identité et les coordonnées du responsable","Les coordonnées du DPO, le cas échéant","La durée de conservation ou les critères pour la déterminer"],"Art. 13 : identité du responsable, coordonnées du DPO, finalités et base légale, intérêts légitimes poursuivis, destinataires, transferts, durée, droits, droit de retirer son consentement, droit de réclamation, caractère obligatoire ou non de la fourniture, décision automatisée."],
+["D1","Droits des personnes",0,"Le droit au déréférencement auprès d'un moteur de recherche a été consacré par la CJUE dans l'arrêt :",["Google Spain (C-131/12, 13 mai 2014)","Schrems I (C-362/14, 2015)","Planet49 (C-673/17, 2019)","Breyer (C-582/14, 2016)"],"La Cour y reconnaît que l'exploitant d'un moteur de recherche est responsable du traitement et peut être tenu de déréférencer. Dans Google c/ CNIL (C-507/17, 24 septembre 2019), elle limite en principe le déréférencement aux versions européennes du moteur."],
+
+["D1","Transferts",0,"Lequel de ces pays ne bénéficie pas d'une décision d'adéquation de la Commission européenne ?",["La Chine","Le Japon","La Suisse","La Corée du Sud"],"Bénéficient notamment d'une décision d'adéquation : Andorre, Argentine, Canada (organisations soumises à la loi PIPEDA), Corée du Sud, États-Unis (organisations certifiées DPF), îles Féroé, Guernesey, île de Man, Israël, Japon, Jersey, Nouvelle-Zélande, Royaume-Uni, Suisse, Uruguay. La liste à jour figure sur le site de la Commission."],
+["D1","Transferts",0,"Dans l'arrêt Schrems II (C-311/18, 16 juillet 2020), la CJUE a :",["Invalidé le Privacy Shield et confirmé la validité des clauses contractuelles types, sous réserve d'une évaluation du droit du pays tiers","Invalidé les clauses contractuelles types","Invalidé le Safe Harbor","Validé le Privacy Shield sous réserve de garanties supplémentaires"],"Le Safe Harbor avait été invalidé par l'arrêt Schrems I (C-362/14, 6 octobre 2015). Depuis Schrems II, l'exportateur évalue la législation du pays de destination (analyse d'impact du transfert) et adopte si nécessaire des mesures supplémentaires (recommandations EDPB 01/2020)."],
+["D1","Transferts",0,"Le cadre de protection des données UE–États-Unis (Data Privacy Framework), adopté le 10 juillet 2023 :",["Ne couvre que les transferts vers les organisations américaines qui y ont adhéré par auto-certification","Couvre tous les transferts vers les États-Unis","Remplace les clauses contractuelles types pour tous les pays tiers","Ne s'applique qu'aux autorités publiques"],"Il s'agit d'une décision d'adéquation partielle : l'importateur doit figurer sur la liste tenue par le Département du commerce. À défaut, il faut recourir aux garanties de l'article 46 (clauses contractuelles types, BCR…)."],
+["D1","Transferts",1,"Une PME souscrit à un logiciel en ligne édité par une société américaine inscrite sur la liste des organisations certifiées au Data Privacy Framework. Comment le transfert est-il encadré ?",["Par la décision d'adéquation, après avoir vérifié que la certification est active et couvre les données concernées","Il faut obligatoirement signer en plus des clauses contractuelles types","Le transfert est interdit depuis l'arrêt Schrems II","Il faut le consentement explicite de chaque personne"],"Le DPF est une décision d'adéquation (art. 45) pour les organisations auto-certifiées. Le contrat de sous-traitance (art. 28) reste nécessaire, de même que l'information des personnes sur le transfert."],
+["D1","Transferts",0,"Les clauses contractuelles types adoptées par la Commission le 4 juin 2021 :",["Sont modulaires et couvrent les transferts de responsable à responsable, de responsable à sous-traitant, de sous-traitant à sous-traitant et de sous-traitant à responsable","Ne couvrent que les transferts de responsable à responsable","Doivent être approuvées par la CNIL avant chaque utilisation","Peuvent être modifiées librement par les parties"],"Décision d'exécution (UE) 2021/914, fondée sur l'article 46.2.c. Les parties peuvent les intégrer dans un contrat plus large ou ajouter des garanties, sans contredire les clauses."],
+["D1","Transferts",0,"Les règles d'entreprise contraignantes (BCR) :",["Encadrent les transferts au sein d'un groupe et doivent être approuvées par l'autorité de contrôle compétente","Sont des clauses rédigées librement entre deux sociétés indépendantes","Sont adoptées par la Commission européenne pour chaque pays","Dispensent le groupe de toute autre obligation du RGPD"],"Art. 47 : elles sont approuvées par l'autorité compétente selon le mécanisme de contrôle de la cohérence (art. 63), après avis du CEPD."],
+["D1","Transferts",1,"Un éditeur français confie le support de niveau 2 de son logiciel à une société indienne, dont les techniciens accèdent à distance à la base clients hébergée en France. Comment qualifier la situation ?",["C'est un transfert hors de l'Union, qui doit être encadré (par exemple par des clauses contractuelles types)","Ce n'est pas un transfert, car les données restent hébergées en France","C'est un transfert, mais il est libre car il s'agit de maintenance","C'est un transfert interdit dans tous les cas"],"L'accès à distance depuis un pays tiers constitue un transfert (lignes directrices EDPB 05/2021 sur l'articulation entre l'article 3 et le chapitre V). L'Inde ne bénéficie pas d'une décision d'adéquation : il faut des garanties appropriées (art. 46) et une évaluation du droit local."],
+["D1","Transferts",0,"Les dérogations de l'article 49 (consentement explicite, nécessité contractuelle, etc.) :",["Ne peuvent être utilisées qu'à titre exceptionnel, en principe pour des transferts non répétitifs","Permettent d'encadrer tous les transferts réguliers d'un groupe","Remplacent les décisions d'adéquation","Ne s'appliquent qu'aux autorités publiques"],"Lignes directrices EDPB 2/2018 : les dérogations s'interprètent strictement. Le consentement doit être explicite et donné après une information sur les risques liés à l'absence d'adéquation et de garanties."],
+
+["D1","Autorités et sanctions",0,"Le plafond maximal des amendes administratives prévues par le RGPD est de :",["20 millions d'euros ou 4 % du chiffre d'affaires annuel mondial de l'exercice précédent, le montant le plus élevé étant retenu","20 millions d'euros ou 4 % du chiffre d'affaires réalisé en France, le montant le plus faible étant retenu","10 millions d'euros dans tous les cas","4 % du bénéfice net de l'exercice en cours"],"Art. 83.5 et 83.6. L'autre plafond (83.4) est de 10 millions d'euros ou 2 % du chiffre d'affaires annuel mondial."],
+["D1","Autorités et sanctions",0,"Le non-respect par un sous-traitant de ses obligations de l'article 28 relève du plafond de :",["10 millions d'euros ou 2 % du chiffre d'affaires annuel mondial","20 millions d'euros ou 4 % du chiffre d'affaires annuel mondial","1,5 million d'euros","300 000 euros"],"Art. 83.4.a : obligations des articles 8, 11 et 25 à 39 (dont la sous-traitance, le registre, la sécurité, les violations, l'AIPD et le DPO). Les principes, les bases légales, les droits et les transferts relèvent du plafond de 4 % (83.5)."],
+["D1","Autorités et sanctions",0,"Selon la CJUE (Deutsche Wohnen, C-807/21, 5 décembre 2023), une amende peut être infligée à une personne morale :",["Si le manquement a été commis délibérément ou par négligence, sans qu'il soit nécessaire d'identifier le dirigeant ou le salarié fautif","Même en l'absence de toute faute (responsabilité objective)","Uniquement si un dirigeant a été condamné pénalement","Uniquement si un préjudice a été subi par les personnes"],"La Cour exclut une responsabilité sans faute, mais n'exige ni l'identification d'une personne physique ni que la direction ait eu connaissance du manquement."],
+["D1","Autorités et sanctions",0,"Selon la CJUE (Österreichische Post, C-300/21, 4 mai 2023), pour obtenir réparation au titre de l'article 82 :",["La personne doit prouver un dommage causé par la violation, sans qu'un seuil de gravité puisse être exigé","La seule violation du RGPD suffit à ouvrir droit à réparation","Le dommage moral doit atteindre un seuil de gravité","Seul le dommage matériel est réparable"],"Trois conditions cumulatives : une violation du RGPD, un dommage matériel ou moral, un lien de causalité. Le droit national ne peut pas subordonner la réparation du dommage moral à un seuil de gravité."],
+["D1","Autorités et sanctions",0,"Une personne peut introduire une réclamation :",["Auprès de l'autorité de contrôle de l'État membre de sa résidence habituelle, de son lieu de travail ou du lieu de la violation","Uniquement auprès de l'autorité du pays du siège du responsable","Uniquement auprès du CEPD","Uniquement après avoir saisi le juge"],"Art. 77. Elle dispose aussi d'un recours juridictionnel contre l'autorité (art. 78) et contre le responsable ou le sous-traitant (art. 79), et peut mandater une association (art. 80)."],
+["D1","Autorités et sanctions",0,"Pour un traitement transfrontalier, l'autorité chef de file est :",["L'autorité de l'État membre de l'établissement principal ou de l'établissement unique du responsable","L'autorité qui reçoit la première réclamation","Le CEPD","L'autorité choisie librement par le responsable"],"Art. 56 et 4.16. Elle coopère avec les autorités concernées (art. 60, « guichet unique ») ; en cas de désaccord, le CEPD tranche (art. 65)."],
+["D1","Autorités et sanctions",0,"Le Comité européen de la protection des données (CEPD, ou EDPB) :",["Réunit les chefs des autorités de contrôle et le Contrôleur européen de la protection des données ; la Commission y participe sans droit de vote","Est une direction de la Commission européenne","Contrôle uniquement les institutions de l'Union","A remplacé la CNIL en France"],"Art. 68. Il a succédé au groupe de l'article 29 (G29). Il adopte des lignes directrices, des avis et des décisions contraignantes (art. 65). Le Contrôleur européen (EDPS) supervise les institutions de l'Union (règlement 2018/1725)."],
+["D1","Autorités et sanctions",0,"Dans la procédure de sanction simplifiée de la CNIL (loi du 24 janvier 2022), l'amende maximale est de :",["20 000 euros","100 000 euros","300 000 euros","1 million d'euros"],"Réservée aux affaires peu complexes, cette procédure permet au président de la formation restreinte (ou à un membre désigné) de prononcer un rappel à l'ordre, une amende de 20 000 € au plus, ou une injonction assortie d'une astreinte de 100 € par jour de retard au plus. Ces décisions ne sont pas rendues publiques."],
+["D1","Autorités et sanctions",0,"Lors d'un contrôle sur place, le responsable des locaux s'oppose à la visite des agents de la CNIL. Que se passe-t-il ?",["La visite ne peut avoir lieu qu'avec l'autorisation du juge des libertés et de la détention","Les agents peuvent passer outre en présence d'un officier de police judiciaire","Le contrôle est définitivement annulé","Une amende de 20 000 € est automatiquement prononcée"],"Loi Informatique et Libertés (art. 19) : le responsable des locaux est informé de son droit de s'opposer ; en cas d'opposition, la visite est subordonnée à l'autorisation du JLD. Entraver l'action de la CNIL est par ailleurs un délit (art. 51)."],
+["D1","Autorités et sanctions",0,"Les peines prévues par le code pénal pour la plupart des atteintes aux droits des personnes résultant des fichiers (art. 226-16 et suivants) sont de :",["5 ans d'emprisonnement et 300 000 euros d'amende","1 an d'emprisonnement et 15 000 euros d'amende","3 ans d'emprisonnement et 45 000 euros d'amende","10 ans d'emprisonnement et 1 million d'euros d'amende"],"Par exemple : défaut de sécurité (226-17), collecte déloyale (226-18), conservation excessive (226-20), détournement de finalité (226-21). Pour une personne morale, l'amende encourue est quintuplée (1,5 million d'euros). L'article 84 RGPD laisse aux États le soin de prévoir ces sanctions."],
+["D1","Autorités et sanctions",0,"Lequel de ces modes de contrôle n'est pas ouvert à la CNIL ?",["L'accès sans autorisation judiciaire à des locaux servant de domicile","Le contrôle sur place dans des locaux professionnels","Le contrôle en ligne","Le contrôle sur pièces"],"La CNIL contrôle sur place, sur pièces, sur audition et en ligne (depuis la loi du 17 mars 2014). L'accès aux locaux servant de domicile nécessite l'autorisation du juge."],
+["D1","Autorités et sanctions",0,"Laquelle de ces mesures la formation restreinte de la CNIL ne peut-elle pas prononcer ?",["Une peine d'emprisonnement","Une amende administrative","Une injonction de mise en conformité sous astreinte","La limitation temporaire ou définitive d'un traitement"],"Art. 20 de la loi Informatique et Libertés : rappel à l'ordre, injonction (astreinte jusqu'à 100 000 € par jour de retard), limitation du traitement, retrait d'une certification, suspension des flux, amende. L'emprisonnement relève du juge pénal. La mise en demeure est prononcée par la présidence de la CNIL."],
+["D1","Autorités et sanctions",1,"En janvier 2024, la CNIL a infligé à Amazon France Logistique une amende de 32 millions d'euros. Quel était le cœur des manquements ?",["Une surveillance excessivement intrusive de l'activité et des performances des salariés des entrepôts","Un transfert illicite de données clients vers les États-Unis","L'absence de désignation d'un DPO","Le défaut de réponse aux demandes de portabilité"],"La CNIL a notamment reproché des indicateurs mesurant à la seconde près les interruptions d'activité des scanners, une conservation excessive des données, un défaut d'information des salariés et intérimaires et une vidéosurveillance insuffisamment sécurisée."],
+["D1","Autorités et sanctions",0,"En janvier 2019, la CNIL a infligé à Google une amende de 50 millions d'euros pour :",["Un manque de transparence et l'absence de base légale valable pour la personnalisation de la publicité","Une violation de données liée à une cyberattaque","Le refus de déréférencer des contenus","L'absence de registre des traitements"],"Délibération SAN-2019-001 du 21 janvier 2019, première sanction majeure sous le RGPD, confirmée par le Conseil d'État le 19 juin 2020 : informations éparpillées et peu claires, consentement ni éclairé ni spécifique."],
+
+["D1","Droit français et secteurs",0,"Le dépôt de cookies publicitaires sur le terminal d'un internaute est soumis :",["Au consentement préalable, en application de l'article 82 de la loi Informatique et Libertés","À une simple information avec possibilité de s'opposer","À l'intérêt légitime de l'éditeur","À aucune règle s'ils sont déposés par un tiers"],"L'article 82 transpose l'article 5.3 de la directive ePrivacy. Seuls les traceurs ayant pour finalité exclusive de permettre la communication, ou strictement nécessaires au service demandé, sont exemptés (panier, authentification, certains traceurs de mesure d'audience)."],
+["D1","Droit français et secteurs",0,"Selon les lignes directrices et la recommandation de la CNIL sur les cookies (2020) :",["Refuser doit être aussi simple qu'accepter, par exemple avec un bouton « Tout refuser » au même niveau que « Tout accepter »","La poursuite de la navigation vaut consentement","Le refus peut n'être proposé que dans une page de paramétrage","Le consentement est valable trois ans"],"La CNIL a sanctionné Google et Facebook (décembre 2021) pour l'absence de mécanisme de refus aussi simple que l'acceptation. Elle recommande de conserver le choix pendant six mois et de limiter la durée de vie des traceurs à 13 mois."],
+["D1","Droit français et secteurs",0,"Sur les « cookie walls » (accès au site conditionné à l'acceptation des cookies), le Conseil d'État a jugé le 19 juin 2020 que :",["La CNIL ne pouvait pas les interdire de manière générale et absolue ; leur licéité s'apprécie au cas par cas","Ils sont toujours licites","Ils sont toujours interdits","Ils ne relèvent pas du droit de la protection des données"],"La CNIL a depuis publié des critères d'évaluation, dont l'existence d'une alternative réelle et équitable (par exemple un accès payant à un prix raisonnable)."],
+["D1","Droit français et secteurs",1,"Une start-up installe un outil de mesure d'audience sur son site et se demande si elle doit recueillir le consentement. Quelle réponse est exacte ?",["Le consentement n'est pas requis si l'outil se limite à la mesure d'audience pour son compte exclusif, produit des statistiques anonymes et respecte les conditions de la CNIL","Le consentement n'est jamais requis pour la mesure d'audience","Le consentement est toujours requis pour tout traceur","Il suffit de mentionner l'outil dans les mentions légales"],"Les lignes directrices de la CNIL sur les traceurs prévoient cette exemption sous conditions (finalité strictement limitée, pas de recoupement avec d'autres traitements, pas de suivi sur d'autres sites, durée de vie limitée). Un outil qui réutilise les données pour ses propres finalités ne peut pas en bénéficier."],
+["D1","Droit français et secteurs",0,"L'envoi d'un courriel de prospection à un particulier qui n'est pas client est en principe soumis :",["À son consentement préalable (article L34-5 du code des postes et des communications électroniques)","À une simple information avec un lien de désinscription","À l'intérêt légitime de l'entreprise","À aucune condition si le courriel est personnalisé"],"Exception : la personne est déjà cliente et la prospection porte sur des produits ou services analogues fournis par la même entreprise, avec possibilité de s'opposer à chaque message."],
+["D1","Droit français et secteurs",1,"Une entreprise envoie une lettre d'information à l'adresse professionnelle nominative d'acheteurs d'autres sociétés pour leur proposer ses logiciels de gestion des achats, sans avoir recueilli leur consentement. Est-ce régulier ?",["Oui, si le message est en rapport avec leur profession et si les personnes ont été informées et peuvent s'opposer","Non, le consentement est toujours requis par courriel","Oui, sans aucune condition, car il s'agit d'adresses professionnelles","Non, la prospection entre professionnels est interdite"],"La CNIL admet la prospection entre professionnels sans consentement préalable lorsque l'objet de la sollicitation est en rapport avec la profession de la personne, à condition de l'informer et de lui permettre de s'opposer simplement."],
+["D1","Droit français et secteurs",0,"Selon la CNIL, les données d'un prospect qui n'a jamais répondu aux sollicitations peuvent être conservées à des fins de prospection pendant :",["3 ans à compter de la collecte ou du dernier contact émanant du prospect","1 an à compter de la collecte","10 ans","Sans limite tant qu'il ne s'est pas opposé"],"Au terme de ce délai, le responsable peut reprendre contact pour savoir si la personne souhaite continuer à recevoir des sollicitations ; sans réponse positive, les données sont supprimées ou archivées."],
+["D1","Droit français et secteurs",0,"Les données de carte bancaire utilisées pour un achat en ligne peuvent être conservées en archivage intermédiaire, pour servir de preuve en cas de contestation, pendant :",["13 mois suivant la date de débit (15 mois pour les cartes à débit différé)","5 ans","1 mois","10 ans, comme les factures"],"Délibération CNIL n° 2018-303. Conserver la carte au-delà de la transaction pour faciliter des achats ultérieurs suppose en principe le consentement de la personne ; le cryptogramme visuel ne doit jamais être conservé."],
+["D1","Droit français et secteurs",0,"Selon la CNIL, le CV d'un candidat non retenu peut être conservé au maximum :",["2 ans après le dernier contact, sauf opposition du candidat","5 ans après la fin du recrutement","6 mois, sans exception","Jusqu'à la retraite du candidat"],"Référentiel de la CNIL relatif au recrutement (2023). Le candidat est informé et peut s'opposer à la conservation ; s'il est recruté, ses données rejoignent son dossier de salarié."],
+["D1","Droit français et secteurs",0,"Avant de mettre en place un dispositif permettant de contrôler l'activité des salariés, l'employeur doit notamment :",["Informer et consulter le CSE, et informer préalablement les salariés","Obtenir l'autorisation de l'inspection du travail","Obtenir le consentement écrit de chaque salarié","Obtenir l'autorisation de la CNIL"],"Code du travail : art. L1222-4 (aucune information concernant personnellement un salarié ne peut être collectée par un dispositif qui n'a pas été porté préalablement à sa connaissance) et L2312-38 (consultation du CSE sur les moyens de contrôle de l'activité). Une preuve obtenue par un dispositif non porté à la connaissance du salarié est en principe illicite, sous réserve de l'appréciation du juge."],
+["D1","Droit français et secteurs",1,"Une PME de transport veut équiper ses camions d'un système de géolocalisation pour calculer le temps de travail des chauffeurs, alors que ceux-ci remplissent déjà des feuilles de temps fiables. Que conseilles-tu ?",["Le contrôle du temps de travail par géolocalisation n'est licite que s'il ne peut pas être réalisé par un autre moyen, même moins efficace","C'est toujours licite si le CSE a été consulté","C'est toujours interdit, toute géolocalisation des salariés étant prohibée","C'est licite si les données sont conservées 10 ans"],"Conseil d'État, 15 décembre 2017, et Cour de cassation, 19 décembre 2018 : la géolocalisation ne peut servir au contrôle de la durée du travail que si ce contrôle ne peut être fait par un autre moyen. Les salariés doivent par ailleurs pouvoir désactiver la géolocalisation pendant leurs pauses."],
+["D1","Droit français et secteurs",0,"Les images d'un système de vidéoprotection installé dans un commerce (lieu ouvert au public) peuvent en principe être conservées :",["30 jours au maximum","3 mois au maximum","1 an au maximum","Sans limite si elles sont chiffrées"],"Art. L252-5 du code de la sécurité intérieure. Un dispositif filmant un lieu ouvert au public est soumis à autorisation préfectorale. Pour la CNIL, quelques jours suffisent en général, dans la limite d'un mois, hors procédure judiciaire."],
+["D1","Droit français et secteurs",0,"Le dispositif d'alerte professionnelle mis en place en application des lois Sapin 2 et Waserman :",["Doit garantir la stricte confidentialité de l'identité de l'auteur du signalement, des personnes visées et des informations recueillies","Peut être confié au service RH sans règle particulière","Ne constitue pas un traitement de données personnelles","Doit obligatoirement être anonyme"],"Loi n° 2016-1691 (art. 9), modifiée par la loi n° 2022-401 du 21 mars 2022. La CNIL a adopté un référentiel sur les dispositifs d'alerte professionnelle, et ce traitement figure sur sa liste des traitements soumis à AIPD."],
+["D1","Droit français et secteurs",0,"Les directives post mortem prévues par la loi Informatique et Libertés :",["Permettent à une personne de définir le sort de ses données après son décès ; elles peuvent être générales ou particulières","Sont réservées aux personnes de plus de 65 ans","Doivent être enregistrées chez un notaire","N'existent que pour les données de santé"],"Art. 85 de la loi n° 78-17. Les directives générales peuvent être confiées à un tiers de confiance numérique certifié par la CNIL ; les directives particulières sont enregistrées auprès des responsables concernés."],
+
+["D1","Jurisprudence",0,"Dans l'arrêt Wirtschaftsakademie (C-210/16, 5 juin 2018), la CJUE a jugé que l'administrateur d'une page fan sur Facebook :",["Est responsable du traitement conjointement avec Facebook pour les statistiques de fréquentation","N'a aucune responsabilité, Facebook étant seul responsable","Est sous-traitant de Facebook","N'est responsable que s'il paie une publicité"],"La Cour retient une conception large de la responsabilité conjointe : par son paramétrage, l'administrateur contribue à déterminer les finalités et les moyens. Un accès effectif aux données n'est pas nécessaire."],
+["D1","Jurisprudence",0,"Dans l'arrêt Fashion ID (C-40/17, 29 juillet 2019), à propos du bouton « J'aime » intégré à un site, la CJUE a jugé que l'exploitant du site :",["Est responsable conjoint avec Facebook pour la collecte et la transmission des données, mais pas pour les traitements ultérieurs de Facebook","Est seul responsable de l'ensemble des traitements","N'a aucune responsabilité","Est sous-traitant de Facebook"],"La responsabilité conjointe est limitée aux opérations pour lesquelles l'exploitant détermine effectivement les finalités et les moyens."],
+["D1","Jurisprudence",0,"Dans l'arrêt Meta Platforms c/ Bundeskartellamt (C-252/21, 4 juillet 2023), la CJUE a notamment jugé :",["Qu'une autorité de concurrence peut constater une violation du RGPD dans le cadre de son contrôle, en coopérant avec les autorités de protection des données","Que les autorités de concurrence ne peuvent jamais examiner le respect du RGPD","Que la publicité personnalisée est nécessaire à l'exécution du contrat d'un réseau social","Que la position dominante rend toujours le consentement valable"],"La Cour précise aussi que la position dominante ne rend pas à elle seule le consentement invalide, mais qu'elle doit être prise en compte pour apprécier son caractère libre."]
+]);
+
+// Domaine 2 : responsabilité (accountability).
+// Même format que questions_reglementation.js.
+window.QB = (window.QB || []).concat([
+["D2","Le DPO",0,"La désignation d'un DPO est obligatoire notamment lorsque :",["Le traitement est effectué par une autorité ou un organisme public, hors juridictions dans l'exercice de leur fonction juridictionnelle","L'organisme emploie plus de 50 salariés","L'organisme utilise des cookies","L'organisme réalise un chiffre d'affaires supérieur à 10 millions d'euros"],"Art. 37.1 : autorité ou organisme public ; activités de base consistant en un suivi régulier et systématique à grande échelle ; activités de base consistant en un traitement à grande échelle de données sensibles ou d'infraction. Aucun seuil d'effectif ou de chiffre d'affaires n'est prévu."],
+["D2","Le DPO",1,"Lequel de ces organismes privés est le plus clairement tenu de désigner un DPO ?",["Un hôpital privé qui traite les dossiers médicaux de ses patients","Un médecin généraliste exerçant à titre individuel","Une boulangerie de 15 salariés","Un cabinet d'expertise comptable de 5 personnes"],"Le traitement à grande échelle de données de santé est une activité de base de l'hôpital (art. 37.1.c). Selon le considérant 91, le traitement des données des patients par un médecin exerçant à titre individuel n'est pas à grande échelle."],
+["D2","Le DPO",1,"Une commune de 3 000 habitants se demande si elle doit désigner un DPO. Que lui réponds-tu ?",["Oui, comme tout organisme public ; elle peut mutualiser ce DPO, par exemple avec le centre de gestion ou une intercommunalité","Non, en dessous de 10 000 habitants","Non, si elle n'a pas de service informatique","Seulement si elle traite des données de santé"],"Art. 37.1.a et 37.3 : un DPO unique peut être désigné pour plusieurs autorités ou organismes publics, compte tenu de leur structure et de leur taille."],
+["D2","Le DPO",1,"Un site de commerce en ligne analyse en continu la navigation de ses deux millions de clients pour leur proposer des publicités ciblées, cœur de son modèle économique. Doit-il désigner un DPO ?",["Oui, ses activités de base comportent un suivi régulier et systématique des personnes à grande échelle","Non, les entreprises privées n'y sont jamais tenues","Non, car il ne traite pas de données sensibles","Seulement s'il a plus de 250 salariés"],"Art. 37.1.b. Les lignes directrices WP243 citent le ciblage comportemental et le suivi en ligne parmi les exemples de suivi régulier et systématique."],
+["D2","Le DPO",0,"Pour apprécier la « grande échelle », les lignes directrices sur le DPO (WP243) recommandent de tenir compte :",["Du nombre de personnes concernées, du volume et de la variété des données, de la durée du traitement et de son étendue géographique","Uniquement du chiffre d'affaires de l'organisme","Uniquement du nombre de salariés","Du nombre de sous-traitants"],"Lignes directrices WP243 rév.01 du G29, reprises par le CEPD. Exemples cités : un hôpital, un réseau de transport public pour les données de déplacement, une banque ou une compagnie d'assurance pour ses clients."],
+["D2","Le DPO",0,"Un groupe d'entreprises peut-il désigner un DPO unique pour toutes ses filiales ?",["Oui, à condition que le DPO soit facilement joignable à partir de chaque lieu d'établissement","Non, chaque entité doit avoir son propre DPO","Oui, mais uniquement avec l'autorisation de la CNIL","Oui, mais seulement si toutes les filiales sont dans le même pays"],"Art. 37.2. L'accessibilité suppose notamment de pouvoir échanger avec les personnes concernées et les autorités dans leur langue."],
+["D2","Le DPO",0,"Le DPO peut être :",["Un membre du personnel ou un prestataire externe lié par un contrat de service","Uniquement un salarié de l'organisme","Uniquement un avocat","Uniquement une personne certifiée"],"Art. 37.6. Il est désigné sur la base de ses qualités professionnelles, notamment ses connaissances spécialisées du droit et des pratiques en matière de protection des données (37.5). La certification n'est pas obligatoire."],
+["D2","Le DPO",0,"Concernant la publicité de la désignation du DPO, le responsable doit :",["Publier les coordonnées du DPO et les communiquer à l'autorité de contrôle","Publier le nom, la photo et le CV du DPO","Ne rien publier, pour préserver son indépendance","Afficher le contrat du DPO dans les locaux"],"Art. 37.7. Le nom n'a pas à être publié (une adresse dédiée suffit), mais il est communiqué à la CNIL lors de la désignation."],
+["D2","Le DPO",0,"Lequel de ces énoncés sur la position du DPO est exact ?",["Il ne reçoit aucune instruction pour l'exercice de ses missions et ne peut être relevé de ses fonctions ou pénalisé pour leur exercice","Il est personnellement responsable en cas de non-conformité","Il rend compte à son supérieur hiérarchique direct, quel qu'il soit","Il peut être sanctionné s'il émet un avis contraire à celui de la direction"],"Art. 38.3 : il fait directement rapport au niveau le plus élevé de la direction. La responsabilité de la conformité incombe au responsable du traitement (art. 24), non au DPO."],
+["D2","Le DPO",0,"Selon la CJUE (X-FAB Dresden, C-453/21, 9 février 2023) :",["Un État peut prévoir une protection du DPO contre le licenciement plus stricte que le RGPD, et l'existence d'un conflit d'intérêts s'apprécie au cas par cas","Un DPO ne peut jamais exercer d'autres fonctions","Un DPO externe peut être écarté librement à tout moment","Le président du comité d'entreprise est toujours en conflit d'intérêts"],"La Cour admet une protection nationale renforcée, si elle ne compromet pas les objectifs du RGPD. Le conflit d'intérêts (art. 38.6) existe notamment lorsque le DPO détermine les finalités et les moyens d'un traitement ; le juge national l'apprécie au vu de l'ensemble des circonstances."],
+["D2","Le DPO",0,"Lequel de ces postes est, selon les lignes directrices WP243, en principe incompatible avec la fonction de DPO ?",["Directeur des systèmes d'information","Juriste sans responsabilité d'encadrement","Auditeur interne sans responsabilité opérationnelle","Chargé de conformité rattaché à la direction générale"],"Les postes de direction (direction générale, financière, des ressources humaines, des systèmes d'information, du marketing…) conduisent à déterminer les finalités et les moyens des traitements, d'où un conflit d'intérêts (art. 38.6)."],
+["D2","Le DPO",0,"Laquelle de ces missions est confiée au DPO par l'article 39 ?",["Contrôler le respect du RGPD, y compris la répartition des responsabilités, la sensibilisation et la formation du personnel et les audits","Réaliser lui-même les AIPD et en porter la responsabilité","Décider de notifier ou non une violation à la CNIL","Signer les contrats de sous-traitance au nom de l'organisme"],"Art. 39.1 : informer et conseiller ; contrôler le respect ; conseiller sur l'AIPD et en vérifier l'exécution ; coopérer avec l'autorité ; être son point de contact. Les décisions (AIPD, notification) appartiennent au responsable du traitement."],
+["D2","Le DPO",0,"Concernant les moyens du DPO, le RGPD prévoit que le responsable :",["Lui fournit les ressources nécessaires, l'accès aux données et aux opérations de traitement, et lui permet d'entretenir ses connaissances","N'a aucune obligation particulière","Ne lui doit des moyens que s'il est salarié","Ne lui doit des moyens que si la CNIL l'exige"],"Art. 38.2. Le responsable veille aussi à associer le DPO, d'une manière appropriée et en temps utile, à toutes les questions relatives à la protection des données (38.1)."],
+["D2","Le DPO",1,"La direction décide de ne pas notifier une violation qui, selon toi, présente un risque pour les personnes. Que fais-tu en tant que DPO ?",["Je formalise mon avis par écrit, je m'assure que la décision et ses motifs sont documentés et j'alerte le plus haut niveau de la direction","Je notifie moi-même la violation à la CNIL au nom de l'organisme","Je démissionne immédiatement","Je me conforme à la décision sans laisser de trace"],"La décision de notifier relève du responsable (art. 33). Le DPO conseille et documente ; les lignes directrices WP243 recommandent que le responsable consigne les raisons pour lesquelles il ne suit pas l'avis du DPO. Le DPO ne peut pas être pénalisé pour l'exercice de ses missions (38.3)."],
+["D2","Le DPO",0,"La certification des compétences du DPO selon le référentiel de la CNIL :",["Est volontaire, délivrée par un organisme agréé par la CNIL pour 3 ans, et suppose notamment deux ans d'expérience professionnelle","Est obligatoire pour exercer la fonction de DPO","Est délivrée directement par la CNIL après un entretien","Est valable à vie"],"Prérequis : deux ans d'expérience dans des projets, activités ou tâches en lien avec les missions du DPO, ou deux ans d'expérience professionnelle quelconque et au moins 35 heures de formation en protection des données. La certification ne garantit pas, à elle seule, la conformité de l'organisme."],
+["D2","Le DPO",0,"Dans l'exercice de ses missions, le DPO est tenu :",["Au secret professionnel ou à une obligation de confidentialité, conformément au droit de l'Union ou au droit national","À aucune obligation particulière de confidentialité","De rendre publics tous les manquements qu'il constate","De transmettre ses rapports internes à la CNIL"],"Art. 38.5. Cette obligation ne l'empêche pas de consulter l'autorité de contrôle pour obtenir des conseils."],
+
+["D2","Registre",0,"L'exemption de tenue du registre pour les organismes de moins de 250 salariés ne joue pas lorsque le traitement :",["N'est pas occasionnel, comporte un risque pour les droits des personnes ou porte sur des données sensibles ou d'infraction","Est réalisé sur papier","Concerne des clients","Est réalisé par un sous-traitant"],"Art. 30.5. En pratique, la paie ou la gestion des clients ne sont pas des traitements occasionnels : presque tous les organismes doivent tenir un registre, au moins pour ces traitements."],
+["D2","Registre",0,"Parmi ces mentions, laquelle n'est pas expressément exigée par l'article 30.1 dans le registre du responsable ?",["La base légale du traitement","Les finalités du traitement","Les catégories de destinataires","Les délais prévus pour l'effacement, lorsque c'est possible"],"L'article 30.1 vise : nom et coordonnées du responsable (et du DPO), finalités, catégories de personnes et de données, destinataires, transferts, délais d'effacement, description générale des mesures de sécurité. La base légale n'y figure pas, mais la CNIL recommande de l'indiquer."],
+["D2","Registre",0,"Le registre tenu par un sous-traitant comprend notamment :",["Les catégories de traitements effectués pour le compte de chaque responsable, les transferts et les mesures de sécurité","Les finalités déterminées par le sous-traitant","Les durées de conservation fixées par le sous-traitant","La liste nominative des personnes concernées"],"Art. 30.2 : nom et coordonnées du sous-traitant, de chaque responsable et des DPO ; catégories de traitements ; transferts ; mesures de sécurité."],
+["D2","Registre",0,"Le registre des activités de traitement :",["Se présente sous forme écrite, y compris électronique, et est mis à la disposition de l'autorité de contrôle sur demande","Doit être publié sur le site Internet de l'organisme","Doit être déposé chaque année auprès de la CNIL","Doit être signé par le DPO"],"Art. 30.3 et 30.4. C'est un outil de pilotage de la conformité, à tenir à jour."],
+
+["D2","AIPD",0,"Une AIPD est obligatoire :",["Lorsqu'un traitement est susceptible d'engendrer un risque élevé pour les droits et libertés des personnes","Pour tout traitement de données personnelles","Uniquement pour les traitements portant sur plus de 10 000 personnes","Uniquement à la demande de la CNIL"],"Art. 35.1. L'article 35.3 cite trois cas ; la CNIL publie la liste des types de traitements pour lesquels une AIPD est requise (35.4) et de ceux qui en sont dispensés (35.5)."],
+["D2","AIPD",0,"Selon les lignes directrices WP248, un traitement qui remplit au moins combien des neuf critères doit en principe faire l'objet d'une AIPD ?",["Deux","Un","Quatre","Neuf"],"Les neuf critères : évaluation ou notation ; décision automatisée à effet significatif ; surveillance systématique ; données sensibles ou hautement personnelles ; grande échelle ; croisement de données ; personnes vulnérables ; usage innovant ; traitement empêchant d'exercer un droit ou de bénéficier d'un service. Un seul critère peut suffire dans certains cas."],
+["D2","AIPD",0,"Qui a l'obligation de réaliser l'AIPD ?",["Le responsable du traitement, qui demande conseil au DPO","Le DPO","Le sous-traitant","La CNIL"],"Art. 35.1 et 35.2. Le sous-traitant aide le responsable (28.3.f) ; le DPO conseille et vérifie l'exécution (39.1.c)."],
+["D2","AIPD",0,"L'AIPD contient au minimum :",["Une description du traitement, une évaluation de sa nécessité et de sa proportionnalité, une évaluation des risques et les mesures envisagées","Le seul avis du DPO","Une attestation d'assurance","Un audit financier du projet"],"Art. 35.7. Le responsable recueille, le cas échéant, l'avis des personnes concernées ou de leurs représentants (35.9)."],
+["D2","AIPD",0,"Lorsque l'AIPD fait apparaître un risque résiduel élevé que le responsable ne parvient pas à atténuer :",["Il doit consulter l'autorité de contrôle avant de mettre en œuvre le traitement","Il peut mettre en œuvre le traitement sans autre formalité","Il doit renoncer définitivement au traitement","Il doit seulement en informer le DPO"],"Art. 36. L'autorité rend un avis écrit dans un délai de huit semaines, prolongeable de six semaines selon la complexité."],
+["D2","AIPD",1,"Parmi ces projets, lequel figure sur la liste de la CNIL des traitements pour lesquels une AIPD est requise ?",["Un dispositif de surveillance constante de l'activité des salariés","Le fichier des fournisseurs d'une PME","La paie d'une entreprise de 20 salariés","La gestion des adhérents d'une association sportive locale"],"La liste de la CNIL (2018) comprend notamment : surveillance constante des employés, alertes professionnelles, profils RH, données de santé traitées par les établissements de santé, géolocalisation à grande échelle, profilage pouvant entraîner l'exclusion d'un contrat."],
+["D2","AIPD",1,"Une entreprise veut déployer un outil qui note automatiquement les candidatures et rejette, sans intervention humaine, celles dont le score est trop faible. Quelle analyse retiens-tu ?",["Une AIPD est nécessaire, et l'article 22 s'applique : exception admise, information sur la logique et intervention humaine","Aucune formalité, l'outil étant fourni par un éditeur","Il suffit de mentionner l'outil dans l'offre d'emploi","Le traitement est interdit dans tous les cas"],"Évaluation, décision automatisée à effet significatif et usage innovant : au moins deux critères WP248, et le profilage RH figure sur la liste de la CNIL. Le règlement (UE) 2024/1689 sur l'intelligence artificielle classe en outre les systèmes de sélection des candidats parmi les systèmes à haut risque."],
+["D2","AIPD",0,"Dans la méthode PIA de la CNIL, les trois risques étudiés pour les personnes sont :",["L'accès illégitime, la modification non désirée et la disparition des données","Le risque financier, juridique et d'image pour l'organisme","Le vol, l'incendie et l'inondation","Le risque fournisseur, client et salarié"],"Chaque risque est évalué selon sa gravité et sa vraisemblance, sur une échelle à quatre niveaux (négligeable, limitée, importante, maximale). Le point de vue est celui des personnes concernées, non celui de l'organisme."],
+["D2","AIPD",0,"Une AIPD réalisée avant la mise en œuvre d'un traitement :",["Doit être réexaminée lorsque le risque évolue, par exemple lors d'une modification du traitement","Est valable définitivement","Doit être refaite chaque mois","Doit être publiée intégralement"],"Art. 35.11 : le responsable procède à un réexamen, au moins quand le risque change. La publication n'est pas obligatoire ; un résumé peut être publié par transparence."],
+
+["D2","Sous-traitance",0,"Lequel de ces éléments n'est pas exigé par l'article 28.3 dans le contrat de sous-traitance ?",["Un plafond de responsabilité du sous-traitant","Le traitement sur instruction documentée du responsable","L'engagement de confidentialité des personnes autorisées","La suppression ou la restitution des données au terme de la prestation"],"Art. 28.3 : objet, durée, nature et finalité, type de données et catégories de personnes ; instructions documentées ; confidentialité ; sécurité ; conditions de la sous-traitance ultérieure ; aide à l'exercice des droits et aux obligations des articles 32 à 36 ; suppression ou restitution ; mise à disposition des informations et audits."],
+["D2","Sous-traitance",0,"Un sous-traitant peut recourir à un autre sous-traitant :",["Avec l'autorisation écrite préalable, spécifique ou générale, du responsable ; il reste pleinement responsable envers lui","Librement, sans en informer le responsable","Uniquement avec l'accord de la CNIL","Jamais"],"Art. 28.2 et 28.4. En cas d'autorisation générale, il informe le responsable de tout changement prévu, et celui-ci peut s'y opposer. Il impose au sous-traitant ultérieur les mêmes obligations."],
+["D2","Sous-traitance",1,"L'éditeur du logiciel métier de ton client, qui bénéficie d'une autorisation générale de sous-traitance ultérieure, annonce qu'il change d'hébergeur. Que conseilles-tu au client ?",["Vérifier les garanties du nouvel hébergeur (localisation, transferts, sécurité) et s'opposer au changement si elles sont insuffisantes","Rien : l'autorisation générale vaut acceptation de tout changement","Résilier immédiatement le contrat","Demander l'autorisation de la CNIL"],"Art. 28.2 : avec une autorisation générale, le sous-traitant informe le responsable de tout changement prévu, et le responsable peut émettre des objections."],
+["D2","Sous-traitance",0,"Un sous-traitant qui utilise les données de son client pour ses propres finalités (par exemple pour développer et vendre un autre produit) :",["Est considéré comme responsable du traitement pour ce traitement","Reste sous-traitant","N'est soumis à aucune règle","Devient responsable conjoint de tous les traitements de son client"],"Art. 28.10. Il doit alors disposer d'une base légale, informer les personnes et respecter toutes les obligations d'un responsable, sans préjudice des sanctions pour violation du contrat et du RGPD."],
+["D2","Sous-traitance",0,"Si le sous-traitant estime qu'une instruction du responsable enfreint le RGPD :",["Il en informe immédiatement le responsable","Il l'exécute sans commentaire","Il saisit d'abord la CNIL","Le contrat est résilié automatiquement"],"Art. 28.3, dernier alinéa."],
+["D2","Sous-traitance",1,"Un hébergeur refuse toute clause d'audit dans son contrat avec ton client, et propose seulement de transmettre sa certification ISO 27001. Quelle est ta position ?",["Le contrat doit permettre des audits, y compris des inspections ; la certification aide à démontrer les garanties, mais ne remplace pas cette clause","La certification ISO 27001 dispense de toute clause d'audit","L'audit n'est pas une exigence du RGPD","Un engagement oral du prestataire suffit"],"Art. 28.3.h : le sous-traitant met à disposition les informations nécessaires pour démontrer le respect de ses obligations et permet la réalisation d'audits, y compris d'inspections. Des rapports d'audit tiers peuvent être prévus comme modalité, sans exclure le droit d'audit."],
+["D2","Sous-traitance",1,"Une agence de recrutement constitue et exploite sa propre CVthèque, qu'elle utilise pour proposer des candidats à plusieurs entreprises clientes. Pour cette CVthèque, l'agence est :",["Responsable du traitement","Sous-traitante de chacune des entreprises clientes","Simple destinataire","Exclue du RGPD"],"L'agence détermine les finalités et les moyens de sa base de candidats. Un prestataire qui traiterait les candidatures uniquement pour le compte d'un client et selon ses instructions serait en revanche sous-traitant."],
+["D2","Sous-traitance",0,"Le choix d'un sous-traitant impose au responsable :",["De ne recourir qu'à un sous-traitant présentant des garanties suffisantes quant aux mesures techniques et organisationnelles","De choisir l'offre la moins chère","De faire certifier le sous-traitant par la CNIL","De vérifier uniquement son chiffre d'affaires"],"Art. 28.1. L'adhésion à un code de conduite ou une certification peut servir à démontrer ces garanties (28.5). Le responsable peut auditer le sous-traitant (28.3.h)."],
+["D2","Sous-traitance",0,"Lorsque deux responsables déterminent conjointement les finalités et les moyens d'un traitement :",["Ils définissent par un accord leurs obligations respectives ; les grandes lignes sont mises à disposition des personnes, qui peuvent exercer leurs droits auprès de chacun","Un seul d'entre eux est responsable vis-à-vis des personnes","Ils doivent créer une société commune","L'un d'eux devient automatiquement sous-traitant"],"Art. 26. Voir les lignes directrices EDPB 07/2020 sur les notions de responsable et de sous-traitant."],
+["D2","Sous-traitance",1,"Deux centres hospitaliers conçoivent ensemble une étude, en définissant conjointement le protocole, les données collectées et les outils utilisés. Comment les qualifier ?",["Responsables conjoints, qui doivent conclure un accord répartissant leurs obligations","Le premier est responsable, le second sous-traitant","Chacun est sous-traitant de l'autre","Ils échappent au RGPD, s'agissant de recherche"],"Art. 26 : la détermination conjointe des finalités et des moyens caractérise la responsabilité conjointe. Les recherches en santé relèvent par ailleurs de formalités spécifiques (méthodologies de référence de la CNIL ou autorisation)."],
+
+["D2","Violations",0,"Une violation de données personnelles est :",["Une violation de la sécurité entraînant, de manière accidentelle ou illicite, la destruction, la perte, l'altération, la divulgation non autorisée de données ou l'accès non autorisé à celles-ci","Uniquement une fuite de données vers l'extérieur","Uniquement une cyberattaque","Tout manquement au RGPD"],"Art. 4.12. On distingue les atteintes à la confidentialité, à l'intégrité et à la disponibilité (lignes directrices EDPB 9/2022)."],
+["D2","Violations",0,"La notification d'une violation à l'autorité de contrôle doit intervenir :",["Dans les meilleurs délais et si possible 72 heures au plus tard après en avoir pris connaissance, sauf si la violation n'est pas susceptible d'engendrer un risque","Dans les 24 heures dans tous les cas","Dans un délai d'un mois","Uniquement si des données sensibles sont concernées"],"Art. 33.1. Au-delà de 72 heures, la notification indique les motifs du retard. Les informations peuvent être communiquées de manière échelonnée (33.4)."],
+["D2","Violations",1,"Un vendredi à 18 h, l'équipe informatique confirme qu'un attaquant a accédé à la messagerie du service RH. Quand expire le délai de notification à la CNIL ?",["Le lundi vers 18 h : les 72 heures courent dès que le responsable a une certitude raisonnable de la violation, week-end compris","Le mercredi suivant, le week-end n'étant pas compté","Un mois plus tard","Il n'y a pas de délai tant que l'enquête n'est pas terminée"],"Art. 33.1 et lignes directrices EDPB 9/2022. La notification peut être initiale puis complétée (33.4) : il ne faut pas attendre la fin de l'enquête."],
+["D2","Violations",0,"Le sous-traitant qui découvre une violation :",["La notifie au responsable du traitement dans les meilleurs délais","La notifie directement à la CNIL","N'a aucune obligation","Informe directement les personnes concernées"],"Art. 33.2. Le contrat peut fixer un délai précis, compatible avec les 72 heures dont dispose le responsable."],
+["D2","Violations",0,"Le responsable doit documenter :",["Toutes les violations, y compris celles qui n'ont pas été notifiées","Uniquement les violations notifiées à la CNIL","Uniquement les violations de données sensibles","Aucune violation, la notification suffisant"],"Art. 33.5 : faits, effets et mesures prises. Cette documentation permet à l'autorité de vérifier le respect de l'article 33."],
+["D2","Violations",0,"La communication d'une violation aux personnes concernées n'est pas nécessaire lorsque :",["Les données étaient protégées par des mesures qui les rendent incompréhensibles aux personnes non autorisées, comme un chiffrement robuste dont la clé n'est pas compromise","La violation concerne plus de 1 000 personnes","La violation a déjà été notifiée à la CNIL","Le responsable craint pour sa réputation"],"Art. 34.3 : mesures de protection appropriées (chiffrement), mesures ultérieures écartant le risque élevé, ou efforts disproportionnés (une communication publique est alors faite). L'autorité peut exiger la communication (34.4)."],
+["D2","Violations",1,"Un salarié du service paie envoie par erreur le fichier des salaires (noms, rémunérations, IBAN) de 80 salariés à un fournisseur extérieur. Que faut-il faire ?",["Traiter l'incident comme une violation de confidentialité : demander la suppression au destinataire, évaluer le risque, documenter et, en cas de risque, notifier la CNIL dans les 72 heures","Rien, car l'envoi était involontaire","Seulement demander au fournisseur de supprimer le message","Informer uniquement le DPO, sans autre formalité"],"Une erreur humaine constitue une violation (divulgation accidentelle). Avec des données financières et des IBAN, un risque est probable : notification à la CNIL. La communication aux salariés dépend du niveau de risque, apprécié notamment selon la fiabilité du destinataire et la confirmation de suppression."],
+["D2","Violations",1,"Un ordinateur portable non chiffré contenant les dossiers médicaux de 2 000 patients est volé dans le véhicule d'un médecin d'un centre de santé. Quelle réponse est la plus appropriée ?",["Notifier la CNIL dans les 72 heures et informer les patients, le risque étant élevé","Notifier la CNIL uniquement","Déposer plainte, sans autre formalité","Documenter l'incident en interne seulement"],"Données de santé, absence de chiffrement, volume important : le risque est élevé, d'où la notification (art. 33) et la communication aux personnes (art. 34). La plainte est utile mais ne remplace pas ces obligations."],
+["D2","Violations",1,"Une clé USB chiffrée en AES-256, dont la clé de déchiffrement n'est pas compromise, est perdue. Elle contenait des données RH, dont une sauvegarde existe. Quelle conclusion est la plus juste ?",["Documenter la violation ; la notification n'est en principe pas nécessaire, la violation n'étant pas susceptible d'engendrer un risque","Notifier la CNIL et informer tous les salariés","Informer uniquement les salariés","Ne rien faire, ce n'est pas une violation"],"La perte est bien une violation, à inscrire dans la documentation interne (33.5). Le chiffrement robuste et la sauvegarde rendent le risque improbable (exemples des lignes directrices EDPB 01/2021)."],
+["D2","Violations",1,"Un rançongiciel chiffre le serveur de fichiers d'une PME pendant deux jours. L'analyse ne montre aucune exfiltration et les données sont restaurées depuis une sauvegarde. Est-ce une violation de données ?",["Oui, c'est une violation de disponibilité, qui doit être documentée et dont le risque doit être évalué","Non, puisqu'aucune donnée n'est sortie","Non, si la rançon n'a pas été payée","Oui, mais seulement si la CNIL le constate"],"L'indisponibilité, même temporaire, constitue une violation (lignes directrices EDPB 9/2022 et 01/2021). La notification dépend du risque : durée d'indisponibilité, nature des données, conséquences pour les personnes."],
+
+["D2","Protection dès la conception",0,"La protection des données par défaut (art. 25.2) signifie que :",["Seules les données nécessaires à chaque finalité sont traitées par défaut, et elles ne sont pas rendues accessibles à un nombre indéterminé de personnes sans intervention de l'utilisateur","Les données sont chiffrées par défaut","Le consentement est présumé","Les paramètres de confidentialité sont choisis par le sous-traitant"],"L'obligation porte sur la quantité de données, l'étendue du traitement, la durée de conservation et l'accessibilité. Exemple : un profil de réseau social non public par défaut."],
+["D2","Protection dès la conception",0,"La protection des données dès la conception (art. 25.1) impose au responsable :",["De mettre en œuvre des mesures appropriées, comme la pseudonymisation, dès la détermination des moyens du traitement et pendant toute sa durée","D'attendre la mise en production pour évaluer la conformité","De confier la conception au DPO","De faire valider chaque projet par la CNIL"],"Les mesures tiennent compte de l'état des connaissances, du coût, de la nature, de la portée, du contexte et des finalités du traitement, ainsi que des risques. Voir les lignes directrices EDPB 4/2019."],
+["D2","Codes et certification",0,"Un code de conduite au sens de l'article 40 :",["Est approuvé par l'autorité de contrôle, et son respect est contrôlé par un organisme accrédité","Est un document interne rédigé librement par chaque entreprise","Dispense de toute autre obligation du RGPD","Est rédigé par la Commission européenne pour chaque secteur"],"Art. 40 et 41. Il est élaboré par des associations ou organismes représentant des catégories de responsables ou de sous-traitants. L'adhésion sert à démontrer la conformité (art. 24.3, 28.5 et 32.3)."],
+["D2","Codes et certification",0,"Une certification de traitements au sens de l'article 42 :",["Est volontaire, délivrée pour 3 ans au maximum et renouvelable, et ne diminue pas la responsabilité du responsable","Est obligatoire pour les traitements à risque","Est délivrée à vie","Exonère de toute sanction"],"Art. 42.4 et 42.7. Elle est délivrée par un organisme de certification agréé ou par l'autorité de contrôle, sur la base de critères approuvés."],
+
+["D2","Gouvernance",1,"Tu arrives comme DPO externe dans une association de 120 salariés qui n'a jamais rien formalisé. Quelle première action est la plus pertinente ?",["Recenser les traitements pour construire le registre et identifier les risques prioritaires","Rédiger immédiatement une politique de 50 pages","Demander à la CNIL un audit de l'association","Réaliser une AIPD sur chaque traitement"],"La cartographie des traitements est la base du pilotage : elle permet de prioriser les actions (données sensibles, sous-traitants, transferts, sécurité, information, droits) et de repérer les traitements qui exigent une AIPD."],
+["D2","Gouvernance",0,"L'obligation pour le responsable de mettre en œuvre des politiques appropriées en matière de protection des données est prévue :",["À l'article 24.2, lorsque c'est proportionné au regard des activités de traitement","Uniquement pour les organismes de plus de 250 salariés","Uniquement pour les sous-traitants","Nulle part dans le RGPD"],"La politique de protection des données fait partie du dispositif d'accountability, avec les procédures (droits, violations, AIPD, sous-traitants), la formation et les contrôles."],
+["D2","Gouvernance",0,"Le rapport annuel d'activité du DPO :",["N'est pas imposé par le RGPD, mais il est recommandé pour rendre compte à la direction","Est obligatoire et doit être transmis à la CNIL","Est obligatoire et doit être publié","Est interdit, pour préserver la confidentialité"],"Le DPO fait rapport au niveau le plus élevé de la direction (38.3). Les lignes directrices WP243 citent le rapport annuel comme bonne pratique."],
+["D2","Gouvernance",0,"Un responsable non établi dans l'Union, soumis au RGPD par l'article 3.2, est dispensé de désigner un représentant lorsque :",["Le traitement est occasionnel, n'implique pas de traitement à grande échelle de données sensibles et n'est pas susceptible d'engendrer un risque","Il a désigné un DPO","Il a moins de 250 salariés","Il utilise des clauses contractuelles types"],"Art. 27.2. Les autorités et organismes publics sont aussi dispensés. Le représentant est l'interlocuteur des autorités et des personnes, sans exonérer le responsable."],
+["D2","Gouvernance",0,"Pour démontrer qu'un consentement a bien été recueilli, le responsable doit pouvoir établir :",["Qui a consenti, quand, comment et sur la base de quelle information","Uniquement le texte de sa politique de confidentialité","Une attestation du DPO","Rien : la charge de la preuve pèse sur la personne"],"Art. 7.1. Exemples : journalisation horodatée, conservation de la version du formulaire et de l'information présentée."],
+["D2","Gouvernance",0,"Le sous-traitant a-t-il des obligations propres au titre du RGPD ?",["Oui : registre, sécurité, désignation éventuelle d'un DPO, coopération avec l'autorité, encadrement des transferts et notification des violations au responsable","Non, seul le responsable a des obligations","Seulement celles prévues au contrat","Seulement s'il est établi hors de l'Union"],"Art. 28, 30.2, 31, 32, 33.2, 37 et chapitre V. Il peut être sanctionné directement (art. 83) et voir sa responsabilité civile engagée (art. 82.2)."],
+["D2","Gouvernance",0,"La sensibilisation et la formation du personnel aux règles de protection des données :",["Font partie des mesures organisationnelles attendues et des missions de contrôle du DPO","Sont facultatives et sans lien avec la conformité","Relèvent exclusivement de la CNIL","Ne concernent que le service informatique"],"Art. 39.1.b et 32. Une formation adaptée aux métiers (RH, service client, développeurs) réduit le risque d'erreur humaine, cause fréquente de violations."]
+]);
+
+// Domaine 3 : mesures techniques et organisationnelles de sécurité.
+// Même format que questions_reglementation.js.
+window.QB = (window.QB || []).concat([
+["D3","Principes de sécurité",0,"L'article 32 cite expressément, parmi les mesures de sécurité possibles :",["La pseudonymisation et le chiffrement des données","L'installation d'un antivirus d'une marque déterminée","La certification ISO 27001","Le recours à un hébergeur établi en France"],"Art. 32.1 : pseudonymisation et chiffrement ; moyens de garantir la confidentialité, l'intégrité, la disponibilité et la résilience ; moyens de rétablir la disponibilité en cas d'incident ; procédure de test et d'évaluation régulière de l'efficacité des mesures."],
+["D3","Principes de sécurité",0,"Le triptyque « DIC » utilisé en sécurité de l'information désigne :",["Disponibilité, intégrité, confidentialité","Documentation, information, contrôle","Détection, isolement, correction","Données, infrastructure, cloud"],"On y ajoute souvent la traçabilité ou la preuve (DICT, DICP). L'article 32 y ajoute la résilience des systèmes."],
+["D3","Principes de sécurité",0,"Le principe du moindre privilège consiste à :",["N'accorder à chaque utilisateur que les droits strictement nécessaires à ses missions","Réserver les droits d'administrateur à la direction","Supprimer les comptes administrateurs","Limiter le nombre de mots de passe"],"Il se combine avec le besoin d'en connaître, des profils d'habilitation et une revue régulière des droits (guide de la sécurité des données personnelles de la CNIL)."],
+["D3","Principes de sécurité",0,"Selon le guide de la sécurité des données personnelles de la CNIL, les habilitations doivent être :",["Revues régulièrement, au moins une fois par an, et retirées dès le départ ou le changement de poste d'un utilisateur","Revues uniquement lors d'un contrôle de la CNIL","Revues tous les cinq ans","Laissées inchangées si les mots de passe sont robustes"],"La revue périodique permet de supprimer les comptes inutilisés et les droits devenus excessifs."],
+["D3","Principes de sécurité",1,"Dans un cabinet, trois techniciens utilisent le même compte « admin », avec un mot de passe partagé, pour administrer les serveurs. Quel est le principal problème ?",["Il est impossible d'imputer les actions à une personne : il faut des comptes nominatifs et une journalisation","Le mot de passe est probablement trop court","Le compte devrait porter un autre nom","Aucun, si le mot de passe est changé chaque mois"],"Un compte partagé empêche la traçabilité et la révocation individuelle des accès. Le guide de la CNIL recommande des identifiants uniques, des comptes d'administration distincts des comptes d'usage courant et la journalisation des actions."],
+["D3","Principes de sécurité",1,"Un salarié a quitté l'entreprise le 31 mars. Lors d'un audit en juin, son compte VPN est toujours actif. Quel est le problème principal ?",["Les accès auraient dû être supprimés dès son départ, selon une procédure formalisée associant les RH et l'informatique","Aucun, si le salarié n'a pas utilisé le compte","Le compte aurait dû être conservé un an","Le mot de passe aurait dû être remis à son successeur"],"Le guide de la CNIL demande de supprimer les accès d'un utilisateur dès qu'il n'est plus habilité. La revue des habilitations permet de détecter ces oublis."],
+["D3","Principes de sécurité",1,"Pour relancer 200 clients en retard de paiement, un cabinet de recouvrement demande l'export complet de la base de 40 000 clients de ton client. Que réponds-tu ?",["Ne transmettre que les données nécessaires des 200 clients concernés, dans le cadre d'un contrat de sous-traitance et par un canal sécurisé","Transmettre toute la base, le prestataire étant de confiance","Transmettre toute la base, mais chiffrée","Refuser toute transmission"],"Minimisation (art. 5.1.c) et sécurité (art. 32) : chaque transmission est limitée au strict nécessaire."],
+
+["D3","Authentification",0,"Selon la recommandation de la CNIL de 2022, lorsqu'un mot de passe est le seul facteur d'authentification, sans autre mesure de restriction, il doit comporter au minimum :",["12 caractères comprenant des majuscules, des minuscules, des chiffres et des caractères spéciaux","6 caractères quels qu'ils soient","8 caractères dont un chiffre","4 chiffres"],"La CNIL raisonne en entropie (au moins 80 bits dans ce cas) ; 14 caractères sans caractère spécial obligatoire, ou une phrase de passe, sont des alternatives. Des exigences moindres sont admises avec des mesures complémentaires (blocage après plusieurs échecs, second facteur)."],
+["D3","Authentification",0,"Concernant le renouvellement des mots de passe des utilisateurs, la CNIL recommande désormais :",["De ne pas imposer de renouvellement périodique systématique, mais d'exiger un changement en cas de suspicion de compromission","Un renouvellement obligatoire tous les 30 jours","Un renouvellement tous les 90 jours dans tous les cas","De ne jamais changer un mot de passe"],"Un renouvellement trop fréquent conduit à des mots de passe faibles et prévisibles. Un renouvellement périodique raisonnable reste envisageable pour les comptes à privilèges élevés."],
+["D3","Authentification",0,"Lequel de ces dispositifs constitue une authentification multifacteur ?",["Un mot de passe et un code généré par une application d'authentification installée sur le téléphone","Un mot de passe et une question secrète","Deux mots de passe différents","Un identifiant et un mot de passe"],"L'authentification multifacteur combine des facteurs de catégories différentes : ce que l'on sait (mot de passe), ce que l'on possède (téléphone, clé de sécurité), ce que l'on est (biométrie)."],
+["D3","Authentification",1,"Une entreprise active l'authentification multifacteur pour tous les salariés, sauf pour les comptes administrateurs « pour ne pas gêner l'équipe informatique ». Que penses-tu de ce choix ?",["Il est inversé : les comptes à privilèges sont ceux qui doivent être protégés en priorité par une authentification forte","Il est pertinent, les administrateurs étant formés","Il est indifférent","Il est imposé par la CNIL"],"La compromission d'un compte administrateur donne accès à l'ensemble du système. La CNIL et l'ANSSI recommandent une authentification forte et des comptes dédiés à l'administration."],
+["D3","Authentification",0,"Pour stocker les mots de passe des utilisateurs dans une base de données, la pratique recommandée est :",["Une fonction de hachage lente et dédiée (Argon2, bcrypt, scrypt ou PBKDF2 par exemple) avec un sel unique par utilisateur","Le chiffrement réversible, avec une clé stockée dans la même base","Le hachage avec MD5","Le stockage en clair dans une table à accès restreint"],"Le stockage doit empêcher de retrouver les mots de passe en cas de fuite de la base. MD5 et SHA-1 sont obsolètes, et un hachage rapide, même salé, reste vulnérable à la force brute."],
+["D3","Authentification",0,"Le « sel » utilisé lors du hachage d'un mot de passe sert principalement à :",["Rendre inefficaces les tables précalculées et différencier les empreintes de mots de passe identiques","Chiffrer le mot de passe de façon réversible","Raccourcir le mot de passe","Remplacer l'authentification multifacteur"],"Le sel est une valeur aléatoire propre à chaque utilisateur, stockée avec l'empreinte. Il n'est pas secret, contrairement à un éventuel « poivre » conservé séparément."],
+
+["D3","Chiffrement",0,"Le chiffrement symétrique se caractérise par :",["L'utilisation d'une même clé pour chiffrer et déchiffrer, comme avec l'algorithme AES","L'utilisation d'une paire de clés publique et privée","L'impossibilité de déchiffrer","Un usage réservé aux signatures électroniques"],"Le chiffrement asymétrique (RSA, courbes elliptiques) utilise une paire de clés : on chiffre avec la clé publique du destinataire, qui déchiffre avec sa clé privée."],
+["D3","Chiffrement",0,"Une signature électronique fondée sur la cryptographie asymétrique est produite avec :",["La clé privée du signataire, et vérifiée avec sa clé publique","La clé publique du signataire","La clé privée du destinataire","Une clé symétrique publiée"],"La signature garantit l'intégrité du document et l'identité du signataire. Le règlement eIDAS distingue les signatures simple, avancée et qualifiée."],
+["D3","Chiffrement",0,"Le hachage d'une donnée (par exemple avec SHA-256) :",["Produit une empreinte de taille fixe, en principe irréversible, qui sert notamment à vérifier l'intégrité","Est un chiffrement réversible avec une clé","Rend toujours les données anonymes","Compresse les données sans perte"],"Une même entrée donne toujours la même empreinte : c'est pourquoi le hachage simple d'une donnée prévisible (adresse électronique, numéro de téléphone) ne résiste pas à une attaque par dictionnaire."],
+["D3","Chiffrement",0,"Pour protéger les données transmises sur Internet (site web, API), il convient d'utiliser :",["Le protocole TLS dans une version à jour (TLS 1.2 au minimum, TLS 1.3 de préférence)","Le protocole SSL v3","Le protocole HTTP simple","Le chiffrement WEP"],"SSL et les versions 1.0 et 1.1 de TLS sont obsolètes. Le guide de la CNIL recommande aussi de vérifier la configuration (certificats valides, suites cryptographiques robustes)."],
+["D3","Chiffrement",0,"Le chiffrement intégral du disque d'un ordinateur portable protège principalement contre :",["L'accès aux données en cas de vol ou de perte de l'appareil éteint","Les rançongiciels qui s'exécutent pendant la session","L'hameçonnage","Les erreurs de saisie des utilisateurs"],"Une fois la session ouverte, les données sont déchiffrées pour l'utilisateur et ses programmes : le chiffrement du disque ne protège pas contre un logiciel malveillant actif."],
+["D3","Chiffrement",0,"Les clés de chiffrement doivent être :",["Gérées de façon sécurisée et conservées séparément des données qu'elles protègent, par exemple dans un HSM ou un coffre-fort de clés","Stockées dans le même fichier que les données chiffrées","Envoyées par courriel à tous les utilisateurs","Identiques pour tous les systèmes de l'organisme"],"La sécurité du chiffrement repose sur celle des clés : génération robuste, accès restreint, renouvellement, révocation et sauvegarde."],
+
+["D3","Anonymisation",0,"Selon l'avis 05/2014 du G29 (WP216), une technique d'anonymisation doit empêcher :",["L'individualisation, la corrélation et l'inférence","Uniquement l'identification par le nom","Uniquement la copie des données","La publication des données"],"Individualisation : isoler un individu ; corrélation : relier des ensembles de données concernant une même personne ; inférence : déduire une information sur une personne. L'anonymisation doit être irréversible."],
+["D3","Anonymisation",0,"Remplacer le nom des patients par un numéro, la table de correspondance étant conservée par le service informatique, constitue :",["Une pseudonymisation","Une anonymisation","Un chiffrement asymétrique","Une minimisation suffisante pour sortir du RGPD"],"Art. 4.5. La pseudonymisation est une mesure de sécurité utile, mais les données restent personnelles."],
+["D3","Anonymisation",0,"Le k-anonymat consiste à :",["Généraliser ou masquer des attributs pour que chaque personne soit indiscernable d'au moins k-1 autres dans le jeu de données","Chiffrer les données avec k clés","Supprimer k enregistrements au hasard","Ne publier les données que de k personnes"],"Il protège contre l'individualisation, mais pas toujours contre l'inférence (si toutes les personnes d'un groupe partagent la même valeur sensible), d'où des compléments comme la l-diversité."],
+["D3","Anonymisation",0,"La confidentialité différentielle repose sur :",["L'ajout d'un bruit aléatoire calibré aux résultats ou aux données, pour limiter ce que l'on peut apprendre sur un individu","La suppression des identifiants directs","Le chiffrement de bout en bout","La séparation des bases de données"],"Elle fournit une garantie mathématique réglée par un paramètre (epsilon) ; elle sert notamment à publier des statistiques."],
+["D3","Anonymisation",1,"Une enseigne veut transmettre à un partenaire publicitaire sa liste de 50 000 adresses électroniques hachées en SHA-256 sans sel, pour retrouver ses clients dans la base du partenaire. Quelle analyse retiens-tu ?",["Les empreintes restent des données personnelles, car le partenaire peut les rapprocher de ses propres adresses : il faut une base légale, une information et un encadrement contractuel","Les données sont anonymes grâce au hachage","Le hachage SHA-256 rend la transmission libre","Il s'agit d'un chiffrement que seul l'émetteur peut lever"],"Le hachage déterministe d'un identifiant permet justement l'appariement : c'est une pseudonymisation, pas une anonymisation."],
+["D3","Anonymisation",1,"Un développeur veut copier la base clients de production dans l'environnement de test pour corriger un bug. Que recommandes-tu ?",["Utiliser des données fictives ou anonymisées ; à défaut, appliquer à l'environnement de test les mêmes mesures de sécurité qu'en production","Copier la base telle quelle, l'environnement de test étant interne","Copier la base sur le poste du développeur pour aller plus vite","Envoyer la base au prestataire par courriel"],"Le guide de la sécurité de la CNIL et son guide RGPD du développeur déconseillent d'utiliser des données réelles dans les environnements de développement et de test, souvent moins protégés."],
+["D3","Anonymisation",1,"Une mairie veut publier en open data les comptes rendus des signalements des habitants, en retirant seulement les noms. Les textes contiennent des adresses et des descriptions précises. Quelle est ta position ?",["Le retrait des noms ne suffit pas : les adresses et les détails permettent la réidentification, il faut une véritable anonymisation","La publication est possible, l'anonymisation étant acquise","La publication est possible si la CNIL est informée","La publication est interdite dans tous les cas"],"Une donnée n'est anonyme que si la réidentification est impossible par des moyens raisonnables (considérant 26). Les champs libres et les informations de localisation sont des sources classiques de réidentification."],
+
+["D3","Continuité et sauvegarde",0,"La règle de sauvegarde « 3-2-1 » consiste à disposer de :",["Trois copies des données, sur deux supports différents, dont une hors site","Trois sauvegardes par jour pendant deux semaines sur un seul disque","Trois administrateurs, deux serveurs et un pare-feu","Trois mois de conservation, deux restaurations par an et un audit"],"Face aux rançongiciels, il est recommandé qu'au moins une copie soit déconnectée ou immuable, et de tester régulièrement la restauration."],
+["D3","Continuité et sauvegarde",1,"Une TPE sauvegarde chaque nuit ses données sur un NAS branché en permanence à son réseau, sans autre copie. Quel est le principal risque ?",["Un rançongiciel peut chiffrer à la fois les données et la sauvegarde : il faut une copie déconnectée ou hors site","Aucun, la sauvegarde étant quotidienne","Le NAS consomme trop d'énergie","Les sauvegardes nocturnes sont interdites"],"Les rançongiciels ciblent les partages réseau et les sauvegardes accessibles. La règle 3-2-1 et une copie hors ligne ou immuable limitent ce risque."],
+["D3","Continuité et sauvegarde",0,"Le RPO (Recovery Point Objective) désigne :",["La perte de données maximale admissible, exprimée en durée depuis la dernière sauvegarde","La durée maximale d'interruption admissible d'un service","Le nombre de sauvegardes conservées","Le coût maximal d'un incident"],"Le RTO (Recovery Time Objective) correspond à la durée maximale d'interruption admissible. Ces objectifs guident le plan de continuité (PCA) et le plan de reprise (PRA)."],
+["D3","Continuité et sauvegarde",0,"La différence entre un PCA et un PRA est que :",["Le PCA vise à maintenir l'activité pendant un sinistre, le PRA à la redémarrer après une interruption","Le PCA concerne la paie, le PRA la comptabilité","Le PRA est obligatoire, le PCA interdit","Il n'y a aucune différence"],"Ces dispositifs contribuent à la « capacité de rétablir la disponibilité des données à caractère personnel et l'accès à celles-ci dans des délais appropriés en cas d'incident » (art. 32.1.c)."],
+["D3","Continuité et sauvegarde",0,"Une sauvegarde n'est réellement utile que si :",["Des tests de restauration sont réalisés régulièrement","Elle est stockée sur le même serveur que les données","Elle n'est jamais chiffrée","Elle est conservée sans limite de durée"],"L'article 32.1.d exige une procédure pour tester, analyser et évaluer régulièrement l'efficacité des mesures. Les sauvegardes doivent aussi être protégées (chiffrement, accès restreint) et respecter les durées de conservation."],
+
+["D3","Incidents et menaces",1,"Une PME victime d'un rançongiciel est assurée contre les cyberattaques. Pour être indemnisée, elle doit notamment :",["Déposer plainte au plus tard 72 heures après avoir eu connaissance de l'attaque","Payer d'abord la rançon","Obtenir l'accord préalable de la CNIL","Prévenir ses clients dans les 24 heures"],"Art. L12-10-1 du code des assurances, issu de la loi LOPMI du 24 janvier 2023. L'ANSSI et les forces de l'ordre déconseillent de payer la rançon. Les obligations de l'article 33 du RGPD s'appliquent en parallèle."],
+["D3","Incidents et menaces",0,"Face à une infection par rançongiciel, le premier réflexe technique recommandé est :",["Isoler du réseau les machines touchées, sans les éteindre, pour préserver les traces utiles à l'analyse","Éteindre et reformater immédiatement tous les postes","Payer la rançon pour récupérer les données","Supprimer les journaux pour limiter la propagation"],"Recommandations de Cybermalveillance.gouv.fr et de l'ANSSI : déconnecter du réseau, conserver les preuves, alerter le support, déposer plainte, puis restaurer depuis des sauvegardes saines."],
+["D3","Incidents et menaces",0,"L'hameçonnage (phishing) se combat principalement par :",["La sensibilisation des utilisateurs, le filtrage des messages et l'authentification multifacteur","Le seul chiffrement des disques","L'allongement de la durée de conservation des courriels","La désactivation des sauvegardes"],"L'hameçonnage vise à obtenir des identifiants ou à faire exécuter un logiciel malveillant. La double authentification limite l'usage d'identifiants dérobés."],
+["D3","Incidents et menaces",0,"Une attaque par « ingénierie sociale » exploite principalement :",["La confiance ou l'inattention des personnes, par exemple un faux appel du « support informatique »","Une faille du système d'exploitation","Une panne de courant","Une erreur de conception de la base de données"],"Exemple typique : la « fraude au président ». La parade combine sensibilisation, procédures de vérification (rappel sur un numéro connu) et double validation des opérations sensibles."],
+["D3","Incidents et menaces",0,"La directive (UE) 2022/2555 dite NIS 2 impose aux entités essentielles et importantes, en cas d'incident important, une alerte précoce à l'autorité compétente :",["Dans les 24 heures","Dans les 72 heures, comme le RGPD","Dans un délai d'un mois","Uniquement si des données personnelles sont touchées"],"Art. 23 : alerte précoce sous 24 heures, notification d'incident sous 72 heures, rapport final dans un délai d'un mois. Ces obligations s'ajoutent à la notification des violations de données prévue par le RGPD."],
+["D3","Incidents et menaces",0,"Un test d'intrusion consiste à :",["Simuler, avec l'autorisation de l'organisme, une attaque réelle pour identifier les vulnérabilités exploitables","Installer un antivirus sur chaque poste","Vérifier les factures du prestataire informatique","Demander leur mot de passe aux salariés"],"Il complète les scans automatisés de vulnérabilités et l'audit de code. Une convention en fixe le périmètre et les règles d'engagement."],
+
+["D3","Réseau et postes de travail",0,"Pour permettre aux salariés en télétravail d'accéder au système d'information, il est recommandé :",["D'utiliser un VPN avec authentification forte, sur des postes maîtrisés et à jour","D'ouvrir directement les ports des serveurs sur Internet","De transférer les fichiers par messagerie personnelle","De partager un compte d'accès commun"],"Les guides de la CNIL et de l'ANSSI sur le nomadisme recommandent aussi un filtre de confidentialité, le verrouillage des sessions et la maîtrise des supports amovibles."],
+["D3","Réseau et postes de travail",0,"La segmentation du réseau (cloisonnement, DMZ) a pour objectif :",["De limiter la propagation d'une attaque et d'isoler les services exposés à Internet","D'accélérer le réseau Wi-Fi","De réduire le nombre d'utilisateurs","De remplacer les sauvegardes"],"Les serveurs accessibles depuis Internet sont placés dans une zone démilitarisée (DMZ), séparée du réseau interne par des pare-feux."],
+["D3","Réseau et postes de travail",0,"Pour sécuriser un réseau Wi-Fi d'entreprise, il convient d'utiliser :",["Le protocole WPA2 ou, de préférence, WPA3, avec un réseau invité séparé","Le protocole WEP","Un réseau ouvert sans mot de passe","Le même mot de passe que celui de la messagerie"],"WEP et la première version de WPA sont obsolètes et peuvent être cassés rapidement."],
+["D3","Réseau et postes de travail",0,"La gestion des correctifs de sécurité consiste à :",["Appliquer régulièrement et rapidement les mises à jour de sécurité des systèmes et des logiciels","Ne jamais mettre à jour un logiciel qui fonctionne","Attendre la fin du support d'un logiciel pour le mettre à jour","Laisser chaque utilisateur décider seul"],"De nombreuses attaques exploitent des vulnérabilités connues (CVE) pour lesquelles un correctif existe. Les systèmes dont le support est arrêté doivent être remplacés ou isolés."],
+["D3","Réseau et postes de travail",0,"Le verrouillage automatique des sessions après une courte période d'inactivité vise à :",["Empêcher qu'une personne non autorisée utilise un poste laissé sans surveillance","Économiser l'énergie","Forcer le renouvellement du mot de passe","Effacer les fichiers temporaires"],"Mesure de base du guide de la CNIL, à compléter par la consigne de verrouiller manuellement son poste et une politique de « bureau propre »."],
+["D3","Réseau et postes de travail",0,"Pour sécuriser les smartphones professionnels, il est recommandé :",["De chiffrer l'appareil, d'imposer un code de déverrouillage et de pouvoir l'effacer à distance grâce à un outil de gestion de flotte (MDM)","De désactiver toutes les mises à jour","D'autoriser l'installation de toute application","De partager le code de déverrouillage au sein de l'équipe"],"Le guide de la CNIL recommande aussi de séparer les usages professionnels et personnels et de sauvegarder régulièrement les données."],
+["D3","Réseau et postes de travail",0,"Pour que les règles d'usage des outils informatiques soient opposables aux salariés, la charte informatique est généralement :",["Annexée au règlement intérieur, avec la même procédure (consultation du CSE, dépôt, affichage)","Envoyée par courriel sans autre formalité","Publiée sur l'intranet sans information des salariés","Signée uniquement par le DSI"],"L'annexion au règlement intérieur (art. L1321-4 et suivants du code du travail) permet de fonder d'éventuelles sanctions disciplinaires ; la charte informe aussi les salariés des contrôles mis en place."],
+["D3","Réseau et postes de travail",1,"Un cabinet envoie chaque mois les bulletins de paie de ses clients par courriel, en pièce jointe non protégée. Quelle mesure recommandes-tu en priorité ?",["Utiliser une plateforme d'échange sécurisée ou chiffrer les pièces jointes, le secret étant transmis par un autre canal","Ajouter la mention « confidentiel » dans l'objet","Envoyer les bulletins à plusieurs adresses pour éviter les pertes","Compresser les fichiers au format ZIP sans mot de passe"],"Les bulletins contiennent des données financières et le NIR. Le guide de la CNIL recommande de chiffrer les données transmises et de communiquer le secret de déchiffrement par un canal distinct."],
+
+["D3","Traçabilité",0,"Selon la recommandation de la CNIL de 2021 sur la journalisation, les journaux d'accès sont en principe conservés :",["Entre 6 mois et 1 an","1 semaine","10 ans","Sans limite de durée"],"Une durée plus longue doit être justifiée par une obligation légale ou un risque particulier. Les journaux doivent eux-mêmes être protégés et analysés, si possible de façon automatisée."],
+["D3","Traçabilité",0,"Les journaux techniques d'une application ne doivent pas contenir :",["Les mots de passe des utilisateurs, même erronés","L'identifiant de l'utilisateur","La date et l'heure de l'action","La nature de l'opération réalisée"],"Les traces doivent permettre de savoir qui a fait quoi et quand, sans exposer de secrets ni de données inutiles (minimisation)."],
+
+["D3","Cloud et référentiels",0,"La qualification SecNumCloud délivrée par l'ANSSI :",["Atteste qu'une offre cloud respecte un référentiel de sécurité exigeant, qui comprend une protection contre les lois extra-européennes","Est obligatoire pour tout hébergement de données personnelles","Est délivrée par la CNIL","Concerne uniquement les logiciels antivirus"],"Le référentiel (version 3.2 de 2022) comprend des critères d'immunité aux droits extra-européens. La doctrine « cloud au centre » de l'État l'exige dans certains cas pour les données sensibles."],
+["D3","Cloud et référentiels",0,"La norme ISO/IEC 27701 :",["Étend le système de management de la sécurité de l'information (ISO 27001) à la gestion de la protection de la vie privée","Fixe les règles de la signature électronique","Remplace le RGPD","Définit la méthode EBIOS Risk Manager"],"ISO 27001 : exigences du SMSI (certifiable) ; ISO 27002 : mesures de sécurité ; ISO 27005 : gestion des risques ; ISO 29134 : lignes directrices pour l'évaluation d'impact sur la vie privée."],
+["D3","Cloud et référentiels",0,"EBIOS Risk Manager est :",["Une méthode d'appréciation et de traitement des risques numériques publiée par l'ANSSI","Une norme ISO certifiable","Un logiciel antivirus","Le registre des traitements de la CNIL"],"Elle s'organise en ateliers (socle de sécurité, sources de risque, scénarios stratégiques et opérationnels, traitement du risque) et peut nourrir le volet sécurité d'une AIPD."],
+["D3","Cloud et référentiels",0,"La norme PCI DSS s'applique :",["Aux organismes qui stockent, traitent ou transmettent des données de cartes de paiement","À tous les traitements de données de santé","Uniquement aux banques centrales","Aux dispositifs de vidéoprotection"],"Elle est imposée par les réseaux de cartes. La tokenisation, qui remplace le numéro de carte par un jeton inexploitable, réduit le périmètre concerné."],
+
+["D3","Sécurité physique et supports",0,"Avant de mettre au rebut ou de revendre des disques durs ayant contenu des données personnelles, il faut :",["Procéder à un effacement sécurisé par réécriture ou à une destruction physique","Supprimer les fichiers et vider la corbeille","Faire un formatage rapide","Retirer l'étiquette du disque"],"La suppression simple ou le formatage rapide laissent les données récupérables. Avant une maintenance par un tiers, le guide de la CNIL recommande aussi de retirer ou d'effacer les supports."],
+["D3","Sécurité physique et supports",0,"L'accès à la salle des serveurs doit être :",["Restreint aux personnes autorisées, contrôlé et tracé","Libre pendant les heures ouvrées","Ouvert à tous si la salle est fermée la nuit","Signalé par un simple panneau d'avertissement"],"Le guide de la CNIL recommande aussi des protections contre l'incendie, les dégâts des eaux et les coupures électriques (onduleur), et l'accompagnement des intervenants extérieurs."],
+["D3","Sécurité physique et supports",0,"Pour les dispositifs biométriques de contrôle d'accès sur le lieu de travail, le règlement type de la CNIL (2019) privilégie :",["Les dispositifs où le gabarit biométrique reste sous la maîtrise de la personne, par exemple sur un badge individuel","La conservation des empreintes dans une base centrale accessible à tous les services","L'utilisation de photos issues des réseaux sociaux","Un déploiement sans justification particulière"],"L'employeur doit justifier le recours à la biométrie (sensibilité des locaux ou des informations) et réaliser une AIPD. Les données biométriques servant à identifier une personne sont des données sensibles (art. 9)."],
+
+["D3","Organisation de la sécurité",0,"La politique de sécurité des systèmes d'information (PSSI) :",["Formalise les objectifs, les règles et l'organisation de la sécurité, validés par la direction","Est un contrat avec l'éditeur de l'antivirus","Remplace le registre des traitements","Est une obligation réservée aux administrations"],"Elle s'appuie sur une analyse de risques et se décline en procédures, en charte utilisateur et en plan d'actions suivi."],
+["D3","Organisation de la sécurité",0,"Le RSSI (responsable de la sécurité des systèmes d'information) et le DPO :",["Ont des rôles complémentaires : le RSSI pilote la sécurité du SI, le DPO veille à la conformité des traitements, dont leur sécurité","Ont exactement les mêmes missions","Ne doivent jamais échanger d'informations","Sont toujours la même personne"],"Leur collaboration est essentielle pour les AIPD, la gestion des violations et le choix des sous-traitants. Le cumul des deux fonctions peut créer un conflit d'intérêts si le RSSI détermine les moyens des traitements."],
+["D3","Organisation de la sécurité",0,"Le traitement d'un risque peut consister à :",["Le réduire, le transférer, l'éviter ou l'accepter","Uniquement l'accepter","Uniquement le transférer à un assureur","Le déclarer à la CNIL pour en être dispensé"],"Approche commune à ISO 27005 et à EBIOS RM. Pour les personnes concernées, un risque élevé ne peut pas être simplement « transféré » à un assureur : il doit être réduit, ou l'autorité consultée (art. 36)."]
+]);
+
+// Logique de l'appli : accueil, sessions (examen blanc, entraînement, erreurs), correction.
+(function () {
+  "use strict";
+
+  var DOMS = {
+    D1: { nom: "Réglementation générale et mesures de conformité", court: "Réglementation" },
+    D2: { nom: "Responsabilité (accountability)", court: "Responsabilité" },
+    D3: { nom: "Mesures techniques et organisationnelles de sécurité", court: "Sécurité" }
+  };
+  var ORDRE = ["D1", "D2", "D3"];
+  var DUREE_MIN = 120, NB_EXAM = 100, MIN_CAS = 30;
+  var SEUIL_GLOBAL = 75, SEUIL_DOMAINE = 50;
+  var CLE = "prepa-dpo-v1";
+
+  // Identifiant stable : domaine + rang dans son fichier (ajouter les nouvelles questions en fin de fichier).
+  var rang = { D1: 0, D2: 0, D3: 0 };
+  var BANK = (window.QB || []).map(function (r) {
+    rang[r[0]]++;
+    return { id: r[0] + "-" + rang[r[0]], d: r[0], th: r[1], cas: !!r[2], q: r[3], o: r[4], x: r[5] };
+  });
+
+  var store = { exams: [], stats: {} };
+  try {
+    var lu = JSON.parse(localStorage.getItem(CLE) || "null");
+    if (lu && lu.stats && lu.exams) store = lu;
+  } catch (e) {}
+  function save() { try { localStorage.setItem(CLE, JSON.stringify(store)); } catch (e) {} }
+
+  function $(s) { return document.querySelector(s); }
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  }
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function pct(a, b) { return b ? Math.round(100 * a / b) : 0; }
+  function themesDe(d) {
+    var vus = [];
+    BANK.forEach(function (q) { if ((!d || q.d === d) && vus.indexOf(q.th) < 0) vus.push(q.th); });
+    return vus;
+  }
+  function rec(id, ok) {
+    var s = store.stats[id] || { ok: 0, ko: 0 };
+    if (ok) s.ok++; else s.ko++;
+    s.last = ok;
+    store.stats[id] = s;
+  }
+  function erreurs() { return BANK.filter(function (q) { var s = store.stats[q.id]; return s && s.last === false; }); }
+
+  // ---------- Accueil ----------
+  function renderHome() {
+    renderReprise();
+    var nCas = BANK.filter(function (q) { return q.cas; }).length;
+    $("#bank-sum").textContent = BANK.length + " questions, dont " + nCas + " cas pratiques. Pour chaque thème : nombre de questions et taux de réussite à ta dernière réponse.";
+
+    var h = "";
+    ORDRE.forEach(function (d) {
+      var qs = BANK.filter(function (q) { return q.d === d; });
+      h += '<div class="dom"><h3><span class="chip">' + DOMS[d].court + "</span>" + esc(DOMS[d].nom) + ' <span class="n">' + qs.length + " questions</span></h3><ul class=\"th\">";
+      themesDe(d).forEach(function (t) {
+        var tq = qs.filter(function (q) { return q.th === t; });
+        var ok = 0, n = 0;
+        tq.forEach(function (q) { var s = store.stats[q.id]; if (s) { n++; if (s.last) ok++; } });
+        var p = pct(ok, n);
+        h += '<li><span>' + esc(t) + '</span><span class="tc">' + tq.length + '</span><span class="tr">' +
+          (n ? '<i class="mini"><b class="' + (p < SEUIL_GLOBAL ? "ko" : "") + '" style="width:' + p + '%"></b></i>' + p + " %" : '<span class="muted">pas encore travaillé</span>') +
+          "</span></li>";
+      });
+      h += "</ul></div>";
+    });
+    $("#themes").innerHTML = h;
+
+    var ne = erreurs().length;
+    $("#err-n").textContent = ne ? ne + " question" + (ne > 1 ? "s" : "") + " à revoir." : "Aucune erreur enregistrée pour l'instant.";
+    $("#go-err").disabled = !ne;
+
+    if (!store.exams.length) {
+      $("#hist").innerHTML = '<div class="empty">Aucun examen blanc passé pour l\'instant. Après chaque examen, ton score global et ton score par domaine s\'afficheront ici, pour suivre ta progression.</div>';
+    } else {
+      var t = '<div class="tbl"><table><thead><tr><th>Date</th><th>Score</th>' +
+        ORDRE.map(function (d) { return "<th>" + DOMS[d].court + "</th>"; }).join("") + "<th>Durée</th><th>Verdict</th></tr></thead><tbody>";
+      store.exams.forEach(function (x) {
+        var dt = new Date(x.t);
+        t += "<tr><td>" + dt.toLocaleDateString("fr-FR") + " " + dt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + "</td><td><b>" + pct(x.ok, x.tot) + " %</b></td>" +
+          ORDRE.map(function (d) { var v = x.dom[d] || [0, 0]; return "<td>" + pct(v[0], v[1]) + " %</td>"; }).join("") +
+          "<td>" + x.dur + " min</td><td><span class=\"pill " + (x.p ? "ok" : "ko") + "\">" + (x.p ? "Réussi" : "Échoué") + "</span></td></tr>";
+      });
+      $("#hist").innerHTML = t + "</tbody></table></div>";
+    }
+  }
+
+  function fillCfg() {
+    var sd = $("#cfg-dom");
+    sd.innerHTML = '<option value="">Les trois domaines</option>' + ORDRE.map(function (d) { return '<option value="' + d + '">' + esc(DOMS[d].nom) + "</option>"; }).join("");
+    fillThemes();
+  }
+  function fillThemes() {
+    var d = $("#cfg-dom").value;
+    $("#cfg-th").innerHTML = '<option value="">Tous les thèmes</option>' + themesDe(d).map(function (t) { return '<option value="' + esc(t) + '">' + esc(t) + "</option>"; }).join("");
+  }
+
+  // ---------- Sessions ----------
+  var S = null, tick = null;
+
+  // Session en cours sauvegardée à chaque réponse : sur iPhone, l'appli peut être fermée à tout moment.
+  // Le chrono de l'examen continue de tourner pendant la fermeture, comme le jour de l'examen.
+  var CLE_SESSION = "prepa-dpo-session";
+  var PAR_ID = {};
+  BANK.forEach(function (q) { PAR_ID[q.id] = q; });
+  function sauverSession() {
+    try {
+      if (!S || S.clos) { localStorage.removeItem(CLE_SESSION); return; }
+      localStorage.setItem(CLE_SESSION, JSON.stringify({
+        mode: S.mode, i: S.i, debut: S.debut, fin: S.fin,
+        items: S.items.map(function (x) { return [x.q.id, x.ord, x.ans]; })
+      }));
+    } catch (e) {}
+  }
+  function lireSession() {
+    try {
+      var s = JSON.parse(localStorage.getItem(CLE_SESSION) || "null");
+      if (!s || !s.items || !s.items.length) return null;
+      var items = s.items.filter(function (x) { return PAR_ID[x[0]]; })
+        .map(function (x) { return { q: PAR_ID[x[0]], ord: x[1], ans: x[2] }; });
+      if (!items.length) return null;
+      return { mode: s.mode, items: items, i: Math.min(s.i, items.length - 1), debut: s.debut, fin: s.fin, clos: false };
+    } catch (e) { return null; }
+  }
+  function oublierSession() { try { localStorage.removeItem(CLE_SESSION); } catch (e) {} }
+  function libMode(m) { return m === "exam" ? "Examen blanc" : (m === "err" ? "Révision des erreurs" : "Entraînement"); }
+
+  function renderReprise() {
+    var s = lireSession(), el = $("#resume");
+    if (!s) { el.hidden = true; return; }
+    var faites = s.items.filter(function (x) { return x.ans !== null; }).length;
+    var info = faites + " réponse" + (faites > 1 ? "s" : "") + " sur " + s.items.length + " question" + (s.items.length > 1 ? "s" : "");
+    if (s.fin) {
+      var reste = s.fin - Date.now();
+      info += reste > 0 ? " · " + Math.ceil(reste / 60000) + " min restantes" : " · temps écoulé";
+    }
+    el.innerHTML = '<div><b>' + libMode(s.mode) + " en cours</b><span>" + info + '</span></div>' +
+      '<div class="grp"><button type="button" class="btn" data-act="reprendre">Reprendre</button>' +
+      '<button type="button" class="btn quiet" data-act="abandonner">Abandonner</button></div>';
+    el.hidden = false;
+  }
+
+  function reprendre() {
+    var s = lireSession();
+    if (!s) { renderHome(); return; }
+    clearInterval(tick); tick = null;
+    S = s;
+    // examen dont le temps a expiré pendant la fermeture : corrigé tel quel
+    if (S.fin && Date.now() >= S.fin) { terminer(); return; }
+    show("quiz");
+    renderQuiz();
+    if (S.fin) { tick = setInterval(majTimer, 1000); majTimer(); }
+  }
+
+  function construireExamen() {
+    var parDom = {}, quota = {}, somme = 0;
+    ORDRE.forEach(function (d) { parDom[d] = BANK.filter(function (q) { return q.d === d; }); });
+    var n = Math.min(NB_EXAM, BANK.length);
+    ORDRE.forEach(function (d) { quota[d] = Math.round(n * parDom[d].length / BANK.length); somme += quota[d]; });
+    quota.D1 += n - somme;
+    // D'abord les cas pratiques (au moins 30), puis le complément de chaque domaine selon son poids dans la banque.
+    var choisis = shuffle(BANK.filter(function (q) { return q.cas; })).slice(0, MIN_CAS);
+    ORDRE.forEach(function (d) {
+      var deja = choisis.filter(function (q) { return q.d === d; }).length;
+      var reste = shuffle(parDom[d].filter(function (q) { return choisis.indexOf(q) < 0; }));
+      choisis = choisis.concat(reste.slice(0, Math.max(0, quota[d] - deja)));
+    });
+    if (choisis.length < n) choisis = choisis.concat(shuffle(BANK.filter(function (q) { return choisis.indexOf(q) < 0; })).slice(0, n - choisis.length));
+    return shuffle(choisis.slice(0, n));
+  }
+
+  function demarrer(mode, qs) {
+    clearInterval(tick); tick = null;
+    S = {
+      mode: mode,
+      items: qs.map(function (q) { return { q: q, ord: shuffle(q.o.map(function (_, i) { return i; })), ans: null }; }),
+      i: 0, debut: Date.now(), fin: mode === "exam" ? Date.now() + DUREE_MIN * 60000 : null, clos: false
+    };
+    show("quiz");
+    renderQuiz();
+    if (S.fin) { tick = setInterval(majTimer, 1000); majTimer(); }
+  }
+
+  function majTimer() {
+    if (!S || S.clos || !S.fin) return;
+    var reste = Math.max(0, S.fin - Date.now());
+    var h = Math.floor(reste / 3600000), m = Math.floor(reste / 60000) % 60, s = Math.floor(reste / 1000) % 60;
+    var el = $("#qz-timer");
+    el.textContent = h + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    el.classList.toggle("low", reste < 600000);
+    if (reste <= 0) terminer();
+  }
+
+  function renderQuiz() {
+    var it = S.items[S.i], q = it.q, exam = S.mode === "exam", rep = it.ans !== null;
+    $("#qz-mode").textContent = libMode(S.mode);
+    $("#qz-pos").textContent = (S.i + 1) + " / " + S.items.length;
+    $("#qz-prog").style.width = pct(S.i + 1, S.items.length) + "%";
+    $("#qz-timer").hidden = !exam;
+    $("#qz-chips").innerHTML = '<span class="chip">' + DOMS[q.d].court + '</span><span class="chip soft">' + esc(q.th) + "</span>" + (q.cas ? '<span class="chip cas">Cas pratique</span>' : "");
+    $("#qz-q").textContent = q.q;
+    $("#qz-opts").innerHTML = it.ord.map(function (oi, k) {
+      var c = "opt";
+      if (exam) { if (it.ans === oi) c += " sel"; }
+      else if (rep) { if (oi === 0) c += " good"; else if (it.ans === oi) c += " bad"; }
+      return '<button type="button" class="' + c + '" data-act="pick" data-oi="' + oi + '"' + (!exam && rep ? " disabled" : "") +
+        '><span class="lt">' + "ABCD".charAt(k) + "</span><span>" + esc(q.o[oi]) + "</span></button>";
+    }).join("");
+
+    var fb = $("#qz-fb");
+    if (!exam && rep) {
+      var ok = it.ans === 0;
+      fb.className = "fb" + (ok ? "" : " ko");
+      fb.innerHTML = "<b>" + (ok ? "Bonne réponse" : "Mauvaise réponse") + "</b>" +
+        (ok ? "" : '<div class="ga">Réponse attendue : ' + esc(q.o[0]) + "</div>") + "<p>" + esc(q.x) + "</p>";
+      fb.hidden = false;
+    } else fb.hidden = true;
+
+    var dernier = S.i === S.items.length - 1;
+    $("#qz-prev").hidden = !exam;
+    $("#qz-prev").disabled = S.i === 0;
+    $("#qz-next").textContent = dernier ? (exam ? "Terminer l'examen" : "Voir le bilan") : "Question suivante";
+    $("#qz-next").disabled = !exam && !rep;
+    $("#qz-finish").textContent = exam ? "Terminer l'examen" : "Arrêter et voir le bilan";
+    $("#qz-finish").hidden = exam && dernier;
+    $("#qz-confirm").hidden = true;
+
+    var g = $("#qz-grid");
+    g.hidden = !exam;
+    if (exam) {
+      g.innerHTML = S.items.map(function (x, k) {
+        return '<button type="button" data-act="goto" data-k="' + k + '" class="' + (x.ans !== null ? "a" : "") + (k === S.i ? " cur" : "") + '" aria-label="Aller à la question ' + (k + 1) + '">' + (k + 1) + "</button>";
+      }).join("");
+    }
+    sauverSession();
+  }
+
+  function demanderFin() {
+    var vides = S.items.filter(function (x) { return x.ans === null; }).length;
+    var msg = vides ? vides + " question" + (vides > 1 ? "s" : "") + " sans réponse " + (vides > 1 ? "seront comptées" : "sera comptée") + " comme fausse" + (vides > 1 ? "s" : "") + ". Terminer l'examen ?" : "Toutes les questions ont une réponse. Terminer l'examen ?";
+    confirmer(msg, "fin-oui", "Terminer");
+  }
+  function confirmer(msg, act, lib) {
+    var c = $("#qz-confirm");
+    c.innerHTML = "<span>" + esc(msg) + '</span><button type="button" class="btn" data-act="' + act + '">' + esc(lib) + '</button><button type="button" class="btn quiet" data-act="annuler">Continuer</button>';
+    c.hidden = false;
+  }
+
+  function bilan(items) {
+    var r = { ok: 0, tot: 0, dom: {} };
+    items.forEach(function (it) {
+      var d = it.q.d;
+      r.dom[d] = r.dom[d] || { ok: 0, tot: 0 };
+      r.tot++; r.dom[d].tot++;
+      if (it.ans === 0) { r.ok++; r.dom[d].ok++; }
+    });
+    r.reussi = pct(r.ok, r.tot) >= SEUIL_GLOBAL && ORDRE.every(function (d) { return !r.dom[d] || pct(r.dom[d].ok, r.dom[d].tot) >= SEUIL_DOMAINE; });
+    return r;
+  }
+
+  function terminer() {
+    if (!S || S.clos) return;
+    S.clos = true;
+    clearInterval(tick); tick = null;
+    oublierSession();
+    var exam = S.mode === "exam";
+    var items = exam ? S.items : S.items.filter(function (x) { return x.ans !== null; });
+    var r = bilan(items);
+    if (exam) {
+      S.items.forEach(function (x) { rec(x.q.id, x.ans === 0); });
+      var dom = {};
+      ORDRE.forEach(function (d) { dom[d] = r.dom[d] ? [r.dom[d].ok, r.dom[d].tot] : [0, 0]; });
+      store.exams.unshift({ t: Date.now(), ok: r.ok, tot: r.tot, dom: dom, p: r.reussi, dur: Math.max(1, Math.round((Date.now() - S.debut) / 60000)) });
+      store.exams = store.exams.slice(0, 50);
+      save();
+    }
+    renderRes(r, items, exam);
+    show("res");
+  }
+
+  function renderRes(r, items, exam) {
+    $("#rs-kind").textContent = exam ? "Examen blanc" : (S.mode === "err" ? "Révision des erreurs" : "Entraînement");
+    $("#rs-title").textContent = exam ? "Résultat de l'examen blanc" : "Bilan de la session";
+    $("#rs-big").textContent = r.tot ? pct(r.ok, r.tot) + " %" : "–";
+    $("#rs-detail").textContent = r.tot ? r.ok + " bonne" + (r.ok > 1 ? "s" : "") + " réponse" + (r.ok > 1 ? "s" : "") + " sur " + r.tot + " question" + (r.tot > 1 ? "s" : "") + (exam ? "" : " répondue" + (r.tot > 1 ? "s" : "")) + "." : "Aucune question répondue.";
+
+    var v = "";
+    if (exam) {
+      var faibles = ORDRE.filter(function (d) { return r.dom[d] && pct(r.dom[d].ok, r.dom[d].tot) < SEUIL_DOMAINE; });
+      var raison = r.reussi ? "Au moins 75 % au global et 50 % dans chaque domaine." :
+        (pct(r.ok, r.tot) < SEUIL_GLOBAL ? "Score global inférieur à 75 %. " : "") +
+        (faibles.length ? "Moins de 50 % en " + faibles.map(function (d) { return DOMS[d].court.toLowerCase(); }).join(" et ") + "." : "");
+      v = '<span class="pill ' + (r.reussi ? "ok" : "ko") + '">' + (r.reussi ? "Réussi" : "Échoué") + "</span><p>" + esc(raison) + "</p>";
+    } else {
+      v = "<p>En entraînement, chaque réponse est enregistrée : les questions manquées alimentent « Mes erreurs ».</p>";
+    }
+    $("#rs-verdict").innerHTML = v;
+
+    $("#rs-dom").innerHTML = ORDRE.filter(function (d) { return r.dom[d]; }).map(function (d) {
+      var p = pct(r.dom[d].ok, r.dom[d].tot);
+      return '<div><div class="dl"><span>' + esc(DOMS[d].nom) + "</span><b>" + p + " % · " + r.dom[d].ok + "/" + r.dom[d].tot + '</b></div><div class="track"><i class="' + (p < SEUIL_DOMAINE ? "ko" : "") + '" style="width:' + p + '%"></i><span class="m" style="left:' + SEUIL_DOMAINE + '%"></span></div></div>';
+    }).join("");
+
+    $("#rs-err").disabled = !erreurs().length;
+    $("#rs-only").checked = false;
+    S.revue = items;
+    renderRevue();
+    window.scrollTo(0, 0);
+  }
+
+  function renderRevue() {
+    var seul = $("#rs-only").checked;
+    var h = "";
+    (S.revue || []).forEach(function (it, k) {
+      var ok = it.ans === 0, q = it.q;
+      if (seul && ok) return;
+      h += '<article class="ri"><div class="chips"><span class="chip">' + DOMS[q.d].court + '</span><span class="chip soft">' + esc(q.th) + "</span>" + (q.cas ? '<span class="chip cas">Cas pratique</span>' : "") + "</div>" +
+        '<p class="rq">' + (k + 1) + ". " + esc(q.q) + "</p>" +
+        '<p class="ans y' + (ok ? " ok" : "") + '">' + (it.ans === null ? "Sans réponse" : "Ta réponse : " + esc(q.o[it.ans])) + "</p>" +
+        (ok ? "" : '<p class="ans g">Bonne réponse : ' + esc(q.o[0]) + "</p>") +
+        '<p class="x">' + esc(q.x) + "</p></article>";
+    });
+    $("#rs-list").innerHTML = h || '<div class="empty">Aucune erreur dans cette session.</div>';
+  }
+
+  function show(v) {
+    ["home", "quiz", "res"].forEach(function (x) { $("#v-" + x).hidden = x !== v; });
+    if (v === "home") renderHome();
+    window.scrollTo(0, 0);
+  }
+
+  function lancerEntrainement() {
+    var d = $("#cfg-dom").value, t = $("#cfg-th").value, n = +$("#cfg-n").value, cas = $("#cfg-cas").checked;
+    var pool = BANK.filter(function (q) { return (!d || q.d === d) && (!t || q.th === t) && (!cas || q.cas); });
+    var msg = $("#train-msg");
+    if (!pool.length) { msg.textContent = "Aucune question ne correspond à ces critères. Élargis le domaine ou le thème."; msg.hidden = false; return; }
+    msg.hidden = true;
+    pool = shuffle(pool);
+    demarrer("train", n ? pool.slice(0, n) : pool);
+  }
+
+  // ---------- Événements ----------
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-act]");
+    if (!b || b.disabled) return;
+    var a = b.getAttribute("data-act");
+    if (a === "exam") demarrer("exam", construireExamen());
+    else if (a === "train") lancerEntrainement();
+    else if (a === "err") { var er = erreurs(); if (er.length) demarrer("err", shuffle(er)); }
+    else if (a === "home") show("home");
+    else if (a === "reset") $("#reset-confirm").hidden = false;
+    else if (a === "reset-no") $("#reset-confirm").hidden = true;
+    else if (a === "reset-yes") { store = { exams: [], stats: {} }; save(); oublierSession(); $("#reset-confirm").hidden = true; renderHome(); }
+    else if (a === "reprendre") reprendre();
+    else if (a === "abandonner") { oublierSession(); renderHome(); }
+    else if (!S) return;
+    else if (a === "pick") {
+      var it = S.items[S.i], oi = +b.getAttribute("data-oi");
+      if (S.mode === "exam") { it.ans = oi; renderQuiz(); }
+      else if (it.ans === null) { it.ans = oi; rec(it.q.id, oi === 0); save(); renderQuiz(); }
+    }
+    else if (a === "next") {
+      if (S.i < S.items.length - 1) { S.i++; renderQuiz(); $("#qz-card").scrollIntoView({ block: "nearest" }); }
+      else if (S.mode === "exam") demanderFin();
+      else terminer();
+    }
+    else if (a === "prev") { if (S.i > 0) { S.i--; renderQuiz(); } }
+    else if (a === "goto") { S.i = +b.getAttribute("data-k"); renderQuiz(); $("#qz-card").scrollIntoView({ block: "nearest" }); }
+    else if (a === "finish") { if (S.mode === "exam") demanderFin(); else terminer(); }
+    else if (a === "quit") confirmer(S.mode === "exam" ? "Quitter l'examen sans l'enregistrer ?" : "Quitter la session ? Les réponses déjà données restent enregistrées.", "quit-oui", "Quitter");
+    else if (a === "quit-oui") { S.clos = true; clearInterval(tick); tick = null; oublierSession(); show("home"); }
+    else if (a === "fin-oui") terminer();
+    else if (a === "annuler") $("#qz-confirm").hidden = true;
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if ($("#v-quiz").hidden || !S || S.clos || e.ctrlKey || e.metaKey || e.altKey) return;
+    var tag = e.target.tagName;
+    if (tag === "SELECT" || tag === "INPUT") return;
+    var k = e.key.toLowerCase();
+    var idx = "abcd".indexOf(k); if (idx < 0) idx = "1234".indexOf(k);
+    if (e.key.length === 1 && idx >= 0) {
+      var opts = document.querySelectorAll("#qz-opts .opt");
+      if (opts[idx] && !opts[idx].disabled) { opts[idx].click(); e.preventDefault(); }
+    } else if ((e.key === "Enter" && tag !== "BUTTON") || e.key === "ArrowRight") {
+      var nx = $("#qz-next");
+      if (!nx.disabled && $("#qz-confirm").hidden) { nx.click(); e.preventDefault(); }
+    } else if (e.key === "ArrowLeft" && S.mode === "exam" && S.i > 0) { S.i--; renderQuiz(); }
+  });
+
+  $("#cfg-dom").addEventListener("change", fillThemes);
+  $("#rs-only").addEventListener("change", renderRevue);
+
+  fillCfg();
+  renderHome();
+})();
+
+</script>
+
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
+</body>
+</html>
